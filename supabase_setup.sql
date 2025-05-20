@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS public.thoughts (
   user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   content TEXT NOT NULL,
   audio_url TEXT,
+  film_elements TEXT[] DEFAULT '{}'::TEXT[],
   created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW()) NOT NULL,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW()) NOT NULL
 );

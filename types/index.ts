@@ -20,9 +20,19 @@ export interface Scene {
 export interface Thought {
   thought_id: number;
   scene_id: string;
-  user_id: string;
+  user_uid: string;
   content: string;
   audio_url?: string;
+  film_elements?: string[];
   created_at: string;
   updated_at: string;
+  is_favorited?: boolean;
+  user?: User;
+}
+
+export interface Favorite {
+  id: string;
+  user_id: string;
+  thought_id: string;
+  created_at: string;
 }

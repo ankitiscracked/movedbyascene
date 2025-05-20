@@ -2,7 +2,7 @@
   <UDrawer v-model:open="showVoiceInput" overlay :ui="{ width: 'max-w-2xl' }">
     <template #content>
       <div
-        class="flex flex-col gap-4 items-center h-64 xl:w-1/3 2xl:w-2/5 p-6 mx-auto bg-white rounded-lg"
+        class="flex flex-col gap-4 items-center xl:w-1/3 2xl:w-2/5 p-6 mx-auto bg-white rounded-lg"
       >
         <h3 class="text-lg font-semibold">Record Voice Note</h3>
         <div class="py-8 text-center w-full">
@@ -14,6 +14,27 @@
             {{ isRecording ? "Stop Recording" : "Start Recording" }}
           </UButton>
         </div>
+        
+        <div class="w-full">
+          <p class="text-sm text-stone-600 mb-2">Film Elements (choose up to 2)</p>
+          <div class="flex flex-wrap gap-2">
+            <UBadge
+              v-for="element in FILM_ELEMENTS"
+              :key="element.value"
+              :color="selectedElements.includes(element.value) ? 'primary' : 'gray'"
+              variant="soft"
+              size="lg"
+              class="cursor-pointer"
+              @click="toggleElement(element.value)"
+            >
+              {{ element.label }}
+            </UBadge>
+          </div>
+          <p v-if="selectedElements.length >= 2" class="text-xs text-stone-500 mt-1">
+            Maximum 2 elements selected
+          </p>
+        </div>
+        
         <div class="flex justify-between gap-2 w-full">
           <UButton variant="ghost" @click="showVoiceInput = false">
             Cancel
@@ -32,6 +53,8 @@
 </template>
 
 <script setup lang="ts">
+import { FILM_ELEMENTS } from '~/utils/constants';
+
 const props = defineProps<{
   currentSceneId: number;
 }>();
@@ -40,10 +63,21 @@ const showVoiceInput = defineModel<boolean>();
 const isRecording = ref(false);
 const submitting = ref(false);
 const audioChunks = ref<Blob[]>([]);
+const selectedElements = ref<string[]>([]);
 // Media Recorder
 const mediaRecorder = ref<MediaRecorder | null>(null);
 const toast = useToast();
 const { addVoiceThought } = useScenes();
+
+const toggleElement = (element: string) => {
+  if (selectedElements.value.includes(element)) {
+    // Remove element if already selected
+    selectedElements.value = selectedElements.value.filter(e => e !== element);
+  } else if (selectedElements.value.length < 2) {
+    // Add element if less than 2 are selected
+    selectedElements.value.push(element);
+  }
+};
 
 const toggleRecording = async () => {
   if (!isRecording.value) {
@@ -80,12 +114,13 @@ const submitVoiceThought = async () => {
       type: audioBlob.type,
     });
 
-    await addVoiceThought(props.currentSceneId, audioFile);
+    await addVoiceThought(props.currentSceneId, audioFile, selectedElements.value);
 
     // Clear the recording state
     submitting.value = false;
     showVoiceInput.value = false;
     audioChunks.value = [];
+    selectedElements.value = [];
 
     // Show success message
     toast.add({

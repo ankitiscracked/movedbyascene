@@ -4,13 +4,22 @@
       <div
         class="flex items-center justify-between px-4 py-2 sm:px-6 lg:px-8 w-[80%] mx-auto"
       >
-        <NuxtLink
-          to="/"
-          class="flex items-center text-xl font-bold text-stone-800"
-        >
-          <UIcon name="i-ph-film-slate" class="text-2xl text-stone-700 mr-2" />
-          Moved By A Scene
-        </NuxtLink>
+        <div class="flex items-center">
+          <NuxtLink
+            to="/"
+            class="flex items-center text-xl font-bold text-stone-800 mr-8"
+          >
+            <UIcon name="i-ph-film-slate" class="text-2xl text-stone-700 mr-2" />
+            Moved By A Scene
+          </NuxtLink>
+          
+          <!-- Main Navigation -->
+          <nav class="flex items-center space-x-6">
+            <NuxtLink to="/" class="text-stone-700 hover:text-stone-900">Home</NuxtLink>
+            <NuxtLink to="/elements" class="text-stone-700 hover:text-stone-900">Film Elements</NuxtLink>
+          </nav>
+        </div>
+        
         <div>
           <template v-if="user">
             <UDropdownMenu :items="userMenuItems">
@@ -105,7 +114,7 @@ const userMenuItems = computed(() => [
     {
       label: "Your Profile",
       icon: "i-heroicons-user",
-      click: () => router.push("/profile"),
+      click: () => router.push(`/profile/${user.value?.id}`),
     },
     {
       label: "Settings",

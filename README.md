@@ -1,23 +1,43 @@
-# Nuxt Minimal Starter
+# Moved By A Scene
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+A platform for film enthusiasts to share their thoughts and reactions to memorable movie scenes.
+
+## Features
+
+- **Daily Featured Scenes**: Explore a new iconic film scene each day
+- **Thoughts Sharing**: Share your text thoughts or record voice reactions
+- **Film Elements**: Tag thoughts with specific film elements like cinematography, performance, etc.
+- **User Profiles**: View user profiles and their shared thoughts
+- **Favorites**: Save thoughts that resonated with you to revisit later
+
+## Technical Stack
+
+- **Framework**: [Nuxt.js](https://nuxt.com)
+- **UI Library**: [Nuxt UI](https://ui.nuxt.com)
+- **Authentication & Database**: [Supabase](https://supabase.io)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com)
 
 ## Setup
 
-Make sure to install dependencies:
+1. Set up Supabase:
+   - Create a Supabase project
+   - Run the SQL commands in `supabase_setup.sql` and `favorites_table.sql` to set up the database structure
+
+2. Install dependencies:
 
 ```bash
 # npm
 npm install
 
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
 # bun
 bun install
+```
+
+3. Create a `.env` file with your Supabase credentials:
+
+```
+SUPABASE_URL=your-supabase-url
+SUPABASE_KEY=your-supabase-anon-key
 ```
 
 ## Development Server
@@ -27,12 +47,6 @@ Start the development server on `http://localhost:3000`:
 ```bash
 # npm
 npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
 
 # bun
 bun run dev
@@ -46,12 +60,6 @@ Build the application for production:
 # npm
 npm run build
 
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
 # bun
 bun run build
 ```
@@ -62,14 +70,18 @@ Locally preview production build:
 # npm
 npm run preview
 
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
 # bun
 bun run preview
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+## Project Structure
+
+- `components/`: Reusable Vue components
+- `composables/`: Composable functions for state management
+- `layouts/`: Page layouts
+- `pages/`: Application routing pages
+- `plugins/`: Nuxt plugins
+- `public/`: Static assets
+- `types/`: TypeScript type definitions
+
+Check out the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) for more information.

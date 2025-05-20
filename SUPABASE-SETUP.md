@@ -29,6 +29,7 @@ The thoughts table stores user comments/thoughts about scenes.
   - `user_id`: UUID (Not Null, References users.id)
   - `content`: TEXT (Not Null)
   - `audio_url`: TEXT (Optional)
+  - `film_elements`: TEXT[] (Optional, default '{}')
   - `created_at`: TIMESTAMP WITH TIME ZONE (Auto-generated)
   - `updated_at`: TIMESTAMP WITH TIME ZONE (Auto-updated)
 
@@ -87,10 +88,11 @@ The `useAuth.ts` composable provides:
 The `useThoughts.ts` composable provides:
 
 - Fetching thoughts for specific scenes
-- Adding new thoughts
-- Updating existing thoughts
+- Adding new thoughts with optional film elements
+- Updating existing thoughts 
 - Deleting thoughts
 - Fetching a user's thoughts
+- Fetching thoughts by film element
 
 ## Setup Instructions
 
@@ -106,7 +108,13 @@ The `useThoughts.ts` composable provides:
    - Copy the contents of `supabase_setup.sql`
    - Run in the SQL Editor
 
-4. Configure email authentication in Supabase Auth settings:
+4. If you're updating an existing database to add film elements, run:
+   ```sql
+   ALTER TABLE public.thoughts 
+   ADD COLUMN IF NOT EXISTS film_elements TEXT[] DEFAULT '{}'::TEXT[];
+   ```
+
+5. Configure email authentication in Supabase Auth settings:
    - Enable Email Auth provider
    - Configure email templates as needed
 

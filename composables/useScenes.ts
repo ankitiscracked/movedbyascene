@@ -35,7 +35,13 @@ export const useScenes = () => {
         .eq("date_featured", date)
         .single();
 
-      if (error) throw error;
+      if (error) {
+        // Reset currentScene and thoughts when no scene is found
+        currentScene.value = null;
+        thoughts.value = [];
+        throw error;
+      }
+      
       currentScene.value = data;
       await fetchThoughts(data.scene_id);
     } catch (error) {
@@ -67,7 +73,7 @@ export const useScenes = () => {
   };
 
   // Add a text thought
-  const addTextThought = async (sceneId: number, content: string) => {
+  const addTextThought = async (sceneId: number, content: string, filmElements?: string[]) => {
     try {
       const {
         data: { user },
@@ -81,6 +87,7 @@ export const useScenes = () => {
             scene_id: sceneId,
             content,
             user_uid: user.id,
+            film_elements: filmElements || [],
           },
         ])
         .select()
@@ -96,7 +103,7 @@ export const useScenes = () => {
   };
 
   // Add a voice thought
-  const addVoiceThought = async (sceneId: number, audioFile: File) => {
+  const addVoiceThought = async (sceneId: number, audioFile: File, filmElements?: string[]) => {
     try {
       const {
         data: { user },
@@ -128,6 +135,7 @@ export const useScenes = () => {
           scene_id: sceneId,
           audio_url: publicUrl,
           user_uid: user.id,
+          film_elements: filmElements || [],
         })
         .select()
         .single();
