@@ -1,0 +1,28 @@
+export interface User {
+  user_id: number;
+  username: string;
+  email: string;
+  avatar_url?: string;
+  created_at: string;
+  updated_at: string;
+  auth_uid: string;
+}
+
+export interface Scene {
+  scene_id: number;
+  date_featured: string;
+  title: string;
+  movie_title: string;
+  image_url: string;
+  created_at: string;
+}
+
+export interface Thought {
+  thought_id: number;
+  scene_id: string;
+  user_id: string;
+  content: string;
+  audio_url?: string;
+  created_at: string;
+  updated_at: string;
+}
