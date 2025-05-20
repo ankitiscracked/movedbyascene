@@ -1,5 +1,5 @@
 <template>
-  <UCard class="h-full border-[1.4px] border-stone-200">
+  <UCard class="h-full">
     <template #header>
       <div class="flex items-center gap-2">
         <UAvatar :src="thought.user.avatar_url" :alt="thought.user.username" />

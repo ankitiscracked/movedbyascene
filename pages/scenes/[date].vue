@@ -31,14 +31,14 @@
               <UButton
                 icon="i-ph-pencil"
                 @click="openTextInput"
-                class="bg-white border-[1.5px] border-stone-300 text-stone-700 hover:bg-stone-100 rounded-full px-4"
+                variant="outline"
               >
                 Write your thoughts
               </UButton>
               <UButton
                 icon="i-ph-microphone"
                 @click="openVoiceInput"
-                class="bg-white border-[1.5px] border-stone-300 text-stone-700 hover:bg-stone-100 rounded-full px-4"
+                variant="outline"
               >
                 Record your thoughts
               </UButton>

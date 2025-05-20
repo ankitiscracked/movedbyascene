@@ -1,23 +1,31 @@
 <template>
   <UDrawer v-model:open="showTextInput" overlay :ui="{ width: 'max-w-2xl' }">
-    <template #header>
-      <h3 class="text-lg font-semibold">Add Your Thoughts</h3>
-    </template>
-    <template #body>
-      <UTextarea
-        v-model="textInput"
-        placeholder="Share your thoughts about this scene..."
-        :rows="4"
-      />
-    </template>
-    <template #footer>
-      <div class="flex justify-end gap-2">
-        <UButton variant="ghost" @click="showTextInput = false">
-          Cancel
-        </UButton>
-        <UButton :loading="submitting" @click="submitTextThought">
-          Submit
-        </UButton>
+    <template #content>
+      <div
+        class="flex flex-col gap-4 items-start xl:w-1/3 2xl:w-2/5 p-6 mx-auto bg-white rounded-lg"
+      >
+        <h3 class="text-lg font-semibold">Add Your Thoughts</h3>
+        <UTextarea
+          v-model="textInput"
+          placeholder="Share your thoughts about this scene..."
+          :rows="8"
+          size="xl"
+          :highlight="false"
+          class="w-full font-medium text-lg focus-visible:outline-none"
+          :ui="{ base: 'focus-visible:outline-none' }"
+        />
+        <div class="flex justify-end gap-4 w-full">
+          <UButton
+            class="border-[1.5px]"
+            variant="outline"
+            @click="showTextInput = false"
+          >
+            Cancel
+          </UButton>
+          <UButton :loading="submitting" @click="submitTextThought">
+            Submit
+          </UButton>
+        </div>
       </div>
     </template>
   </UDrawer>

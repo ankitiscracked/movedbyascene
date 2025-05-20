@@ -17,7 +17,7 @@
               <UButton
                 variant="ghost"
                 color="gray"
-                class="flex items-center gap-2 py-2"
+                class="flex items-center gap-2 py-2 cursor-pointer"
               >
                 <UAvatar
                   :src="appUser?.avatar_url || user?.user_metadata?.avatar_url"
@@ -31,7 +31,7 @@
               <template #logout>
                 <UButton
                   variant="ghost"
-                  class="flex items-center gap-2 py-2"
+                  class="flex items-center gap-2 py-2 cursor-pointer"
                   @click="signOut()"
                 >
                   <UIcon name="i-heroicons-arrow-right-on-rectangle" />

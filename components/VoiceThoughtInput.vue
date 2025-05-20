@@ -1,32 +1,31 @@
 <template>
   <UDrawer v-model:open="showVoiceInput" overlay :ui="{ width: 'max-w-2xl' }">
-    <template #header>
-      <h3 class="text-lg font-semibold">Record Voice Note</h3>
-    </template>
-    <template #body>
-      <div class="py-8 text-center">
-        <UButton
-          icon="i-heroicons-microphone"
-          size="xl"
-          color="red"
-          @click="toggleRecording"
-        >
-          {{ isRecording ? "Stop Recording" : "Start Recording" }}
-        </UButton>
-      </div>
-    </template>
-    <template #footer>
-      <div class="flex justify-end gap-2">
-        <UButton variant="ghost" @click="showVoiceInput = false">
-          Cancel
-        </UButton>
-        <UButton
-          :disabled="!audioChunks.length"
-          :loading="submitting"
-          @click="submitVoiceThought"
-        >
-          Submit
-        </UButton>
+    <template #content>
+      <div
+        class="flex flex-col gap-4 items-center h-64 xl:w-1/3 2xl:w-2/5 p-6 mx-auto bg-white rounded-lg"
+      >
+        <h3 class="text-lg font-semibold">Record Voice Note</h3>
+        <div class="py-8 text-center w-full">
+          <UButton
+            icon="i-heroicons-microphone"
+            size="xl"
+            @click="toggleRecording"
+          >
+            {{ isRecording ? "Stop Recording" : "Start Recording" }}
+          </UButton>
+        </div>
+        <div class="flex justify-between gap-2 w-full">
+          <UButton variant="ghost" @click="showVoiceInput = false">
+            Cancel
+          </UButton>
+          <UButton
+            :disabled="!audioChunks.length"
+            :loading="submitting"
+            @click="submitVoiceThought"
+          >
+            Submit
+          </UButton>
+        </div>
       </div>
     </template>
   </UDrawer>

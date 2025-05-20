@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col items-center justify-center">
     <div
-      class="flex flex-col items-start w-1/5 p-6 mx-auto bg-white rounded-lg"
+      class="flex flex-col items-start xl:w-1/3 2xl:w-2/5 p-6 mx-auto bg-white rounded-lg"
     >
       <h3 class="mb-4 text-lg font-semibold text-center">
         {{ isLogin ? "Sign In" : "Sign Up" }}
