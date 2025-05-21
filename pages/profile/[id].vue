@@ -15,10 +15,10 @@
           <div class="flex flex-col items-center text-center mb-6">
             <UAvatar
               :src="profileUser?.avatar_url"
-              :alt="profileUser?.username"
+              :alt="profileUser?.full_name"
               class="w-32 h-32 mb-4"
             />
-            <h2 class="mt-4 text-xl font-bold">{{ profileUser?.username }}</h2>
+            <h2 class="mt-4 text-xl font-bold">{{ profileUser?.full_name }}</h2>
             <p class="text-sm text-gray-500 dark:text-gray-400">
               Member since {{ formatDate(profileUser?.created_at) }}
             </p>

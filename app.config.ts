@@ -34,7 +34,8 @@ export default defineAppConfig({
     },
     card: {
       slots: {
-        root: "border-[1.5px] border-stone-200",
+        root: "border-[1.4px] border-stone-200",
+        body: "sm:p-4 flex flex-col flex-1",
       },
     },
   },

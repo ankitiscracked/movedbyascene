@@ -1,25 +1,14 @@
 <template>
   <UApp>
-    <header class="border-b border-stone-200 bg-white">
-      <div
-        class="flex items-center justify-between px-4 py-2 sm:px-6 lg:px-8 w-[80%] mx-auto"
-      >
-        <div class="flex items-center">
-          <NuxtLink
-            to="/"
-            class="flex items-center text-xl font-bold text-stone-800 mr-8"
-          >
-            <UIcon name="i-ph-film-slate" class="text-2xl text-stone-700 mr-2" />
-            Moved By A Scene
-          </NuxtLink>
-          
-          <!-- Main Navigation -->
-          <nav class="flex items-center space-x-6">
-            <NuxtLink to="/" class="text-stone-700 hover:text-stone-900">Home</NuxtLink>
-            <NuxtLink to="/elements" class="text-stone-700 hover:text-stone-900">Film Elements</NuxtLink>
-          </nav>
-        </div>
-        
+    <header class="flex flex-col items-center">
+      <div class="flex items-center justify-between py-2 w-[80%] mx-auto">
+        <NuxtLink
+          to="/"
+          class="flex items-center text-xl font-bold text-stone-800 mr-8"
+        >
+          <UIcon name="i-ph-film-slate" class="text-2xl text-stone-700 mr-2" />
+          Moved By A Scene
+        </NuxtLink>
         <div>
           <template v-if="user">
             <UDropdownMenu :items="userMenuItems">
@@ -30,10 +19,10 @@
               >
                 <UAvatar
                   :src="appUser?.avatar_url || user?.user_metadata?.avatar_url"
-                  :alt="appUser?.username || user?.email"
+                  :alt="appUser?.full_name || user?.email"
                   size="sm"
                 />
-                <span>{{ appUser?.username || user?.email }}</span>
+                <span>{{ appUser?.full_name || user?.email }}</span>
                 <UIcon name="i-heroicons-chevron-down" />
               </UButton>
 
@@ -67,6 +56,32 @@
           </template>
         </div>
       </div>
+      <div class="flex items-center">
+        <!-- Main Navigation -->
+        <nav class="flex items-center space-x-6">
+          <UButton
+            variant="outline"
+            class="text-stone-500 hover:text-stone-900 border-none"
+            :class="{
+              'font-bold bg-stone-100 text-stone-700': activeTab === '/',
+            }"
+            @click="navigateTo('/')"
+          >
+            Scene of the day
+          </UButton>
+          <UButton
+            variant="outline"
+            class="text-stone-500 hover:text-stone-900 border-none"
+            :class="{
+              'font-bold bg-stone-100 text-stone-700':
+                activeTab === '/elements',
+            }"
+            @click="navigateTo('/elements')"
+          >
+            Film Elements
+          </UButton>
+        </nav>
+      </div>
     </header>
 
     <slot />
@@ -86,17 +101,41 @@
 
 <script setup lang="ts">
 const { user, appUser, signOut, init } = useAuth();
-const { scenes, fetchScenes } = useScenes();
 const router = useRouter();
 
 // Auth modal state
 const showAuthModal = ref(false);
 const authModalMode = ref("login");
 
+// Active tab tracking
+const route = useRoute();
+const activeTab = ref("");
+
 // Initialize auth and scenes
 onMounted(async () => {
   await init();
+  // Set initial active tab based on current route
+  updateActiveTab();
 });
+
+// Watch for route changes to update active tab
+watch(
+  () => route.path,
+  () => {
+    updateActiveTab();
+  }
+);
+
+// Helper to determine active tab based on route
+const updateActiveTab = () => {
+  if (route.path === "/" || route.path.startsWith("/scenes/")) {
+    activeTab.value = "/";
+  } else if (route.path.startsWith("/elements")) {
+    activeTab.value = "/elements";
+  } else {
+    activeTab.value = route.path;
+  }
+};
 
 // Modal controls
 const openAuthModal = (mode: "login" | "signup") => {
@@ -106,6 +145,12 @@ const openAuthModal = (mode: "login" | "signup") => {
 
 const onAuthSuccess = () => {
   showAuthModal.value = false;
+};
+
+// Navigation function for tab buttons
+const navigateTo = (path: string) => {
+  router.push(path);
+  // Active tab will be updated by the route watcher
 };
 
 // User dropdown menu

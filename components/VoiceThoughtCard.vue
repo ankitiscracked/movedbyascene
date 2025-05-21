@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-5 flex flex-col">
+  <UCard class="flex flex-col">
     <!-- Card Header -->
     <div class="flex justify-between items-center mb-4">
       <div class="flex items-center">
@@ -9,12 +9,12 @@
         >
           <UAvatar
             :src="thought.user?.avatar_url"
-            :alt="thought.user?.username || 'User'"
+            :alt="thought.user?.full_name || 'User'"
             size="sm"
             class="mr-3"
           />
           <span class="font-medium text-gray-900 dark:text-gray-100">{{
-            thought.user?.username || "Anonymous"
+            thought.user?.full_name || "Anonymous"
           }}</span>
         </NuxtLink>
       </div>
@@ -74,12 +74,10 @@
     </div>
 
     <!-- Card Footer -->
-    <div
-      class="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center text-xs text-gray-500 dark:text-gray-400"
-    >
+    <div class="mt-8 text-xs text-stone-500 dark:text-gray-400">
       <span>{{ formatDate(thought.created_at) }}</span>
     </div>
-  </div>
+  </UCard>
 </template>
 
 <script setup lang="ts">

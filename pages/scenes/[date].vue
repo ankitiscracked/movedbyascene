@@ -8,7 +8,7 @@
     <template v-else>
       <!-- Empty State -->
       <template v-if="!currentScene">
-        <main class="flex flex-col mt-8">
+        <main class="flex flex-col mt-4">
           <div class="flex gap-16">
             <div class="flex-1">
               <!-- Empty Scene Display -->
@@ -21,12 +21,16 @@
                 <div
                   class="absolute inset-0 flex flex-col items-center justify-center p-6 rounded-xl bg-white/10 backdrop-blur-sm"
                 >
-                  <UIcon name="i-ph-film-slash" class="text-6xl text-stone-600 mb-4" />
+                  <UIcon
+                    name="i-ph-film-slash"
+                    class="text-6xl text-stone-600 mb-4"
+                  />
                   <h1 class="mb-2 text-2xl font-bold text-stone-800">
                     No Scene Available
                   </h1>
                   <p class="text-stone-600 text-center max-w-md">
-                    There's no scene for this date yet. Check back soon or explore another date from the sidebar.
+                    There's no scene for this date yet. Check back soon or
+                    explore another date from the sidebar.
                   </p>
                 </div>
               </div>
@@ -45,7 +49,10 @@
                   class="w-full justify-start bg-stone-100 hover:bg-stone-200 text-stone-700"
                   :to="'/scenes/' + scene.date_featured"
                 >
-                  <UIcon name="i-ph-film-slate" class="text-xl text-stone-600" />
+                  <UIcon
+                    name="i-ph-film-slate"
+                    class="text-xl text-stone-600"
+                  />
                   {{ formatDate(scene.date_featured) }}
                 </UButton>
               </nav>
@@ -53,7 +60,7 @@
           </div>
         </main>
       </template>
-      
+
       <!-- Scene Display when available -->
       <template v-else>
         <main class="flex flex-col mt-8">
@@ -108,7 +115,10 @@
                   class="w-full justify-start bg-stone-100 hover:bg-stone-200 text-stone-700"
                   :to="'/scenes/' + scene.date_featured"
                 >
-                  <UIcon name="i-ph-film-slate" class="text-xl text-stone-600" />
+                  <UIcon
+                    name="i-ph-film-slate"
+                    class="text-xl text-stone-600"
+                  />
                   {{ formatDate(scene.date_featured) }}
                 </UButton>
               </nav>
@@ -119,9 +129,9 @@
           <div class="grid 2xl:grid-cols-4 xl:grid-cols-3 gap-6 mb-16 mt-8">
             <template v-for="thought in thoughts" :key="thought.thought_id">
               <!-- Text Thought -->
-              <TextThoughtCard 
-                v-if="thought.content" 
-                :thought="thought" 
+              <TextThoughtCard
+                v-if="thought.content"
+                :thought="thought"
                 @favorite="handleFavoriteToggle"
               />
 
@@ -233,16 +243,16 @@ const handleFavoriteToggle = async (thoughtId: string) => {
     showAuthModal.value = true;
     return;
   }
-  
+
   try {
     await toggleFavoriteThought(thoughtId);
     // No need to refresh data, the toggleFavoriteThought function already updates local state
   } catch (error) {
-    console.error('Error toggling favorite:', error);
+    console.error("Error toggling favorite:", error);
     toast.add({
-      title: 'Error',
-      description: 'Failed to update favorite status',
-      color: 'red'
+      title: "Error",
+      description: "Failed to update favorite status",
+      color: "red",
     });
   }
 };
