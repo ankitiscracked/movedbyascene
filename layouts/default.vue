@@ -100,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-const { user, appUser, signOut, init } = useAuth();
+const { user, appUser, signOut } = useAuth();
 const router = useRouter();
 
 // Auth modal state
@@ -113,7 +113,6 @@ const activeTab = ref("");
 
 // Initialize auth and scenes
 onMounted(async () => {
-  await init();
   // Set initial active tab based on current route
   updateActiveTab();
 });

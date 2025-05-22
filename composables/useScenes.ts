@@ -1,53 +1,58 @@
 import type { Scene, Thought } from "~/types";
+import { useQuery } from "@tanstack/vue-query";
 
 export const useScenes = () => {
   const { $supabase } = useNuxtApp();
-  const scenes = ref<Scene[]>([]);
   const currentScene = ref<Scene | null>(null);
   const thoughts = ref<Thought[]>([]);
-  const loading = ref(false);
+
+  const { data: scenes, isLoading: loading } = useQuery({
+    queryKey: ["scenes"],
+    queryFn: () => fetchScenes(),
+    staleTime: 1000 * 60, // 5 minutes
+  });
 
   // Fetch all scenes
   const fetchScenes = async () => {
     try {
-      loading.value = true;
       const { data, error } = await $supabase
         .from("scenes")
         .select("*")
         .order("date_featured", { ascending: false });
 
       if (error) throw error;
-      scenes.value = data;
+      return data;
     } catch (error) {
       console.error("Error fetching scenes:", error);
-    } finally {
-      loading.value = false;
     }
   };
 
   // Fetch scene by date
-  const fetchSceneByDate = async (date: string) => {
+  const fetchSceneByDate = async (
+    date: string
+  ): Promise<{ currentScene: Scene; thoughts: Thought[] }> => {
     try {
-      loading.value = true;
       const { data, error } = await $supabase
         .from("scenes")
-        .select("*")
+        .select(
+          `*,
+          thoughts:thoughts(
+            *,
+            user:users(full_name, avatar_url)
+          )
+        `
+        )
         .eq("date_featured", date)
         .single();
 
       if (error) {
-        // Reset currentScene and thoughts when no scene is found
-        currentScene.value = null;
-        thoughts.value = [];
         throw error;
       }
-      
-      currentScene.value = data;
-      await fetchThoughts(data.scene_id);
+
+      return { currentScene: data, thoughts: data?.thoughts || [] };
     } catch (error) {
       console.error("Error fetching scene:", error);
-    } finally {
-      loading.value = false;
+      throw error;
     }
   };
 
@@ -73,7 +78,11 @@ export const useScenes = () => {
   };
 
   // Add a text thought
-  const addTextThought = async (sceneId: number, content: string, filmElements?: string[]) => {
+  const addTextThought = async (
+    sceneId: number,
+    content: string,
+    filmElements?: string[]
+  ) => {
     try {
       const {
         data: { user },
@@ -103,7 +112,11 @@ export const useScenes = () => {
   };
 
   // Add a voice thought
-  const addVoiceThought = async (sceneId: number, audioFile: File, filmElements?: string[]) => {
+  const addVoiceThought = async (
+    sceneId: number,
+    audioFile: File,
+    filmElements?: string[]
+  ) => {
     try {
       const {
         data: { user },
@@ -154,9 +167,7 @@ export const useScenes = () => {
     currentScene,
     thoughts,
     loading,
-    fetchScenes,
     fetchSceneByDate,
-    fetchThoughts,
     addTextThought,
     addVoiceThought,
   };

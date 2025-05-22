@@ -61,15 +61,14 @@
         v-if="thought.film_elements && thought.film_elements.length > 0"
         class="flex flex-wrap gap-2 mt-3"
       >
-        <UBadge
+        <span
           v-for="element in thought.film_elements"
           :key="element"
-          color="primary"
-          variant="soft"
-          size="sm"
+          class="px-2 py-0.5 text-xs rounded-full"
+          :class="[getElementBgClass(element), getElementFgClass(element)]"
         >
-          {{ element }}
-        </UBadge>
+          {{ getElementLabel(element) }}
+        </span>
       </div>
     </div>
 
@@ -85,6 +84,7 @@ import { computed } from "vue";
 import type { Thought } from "~/types";
 import { useThoughts } from "~/composables/useThoughts";
 import { useAuth } from "~/composables/useAuth";
+import { FILM_ELEMENTS } from "~/utils/constants";
 
 const props = defineProps<{
   thought: Thought;
@@ -147,5 +147,21 @@ const onFavoriteClick = async () => {
   const thoughtId = props.thought.thought_id.toString();
   await toggleFavoriteThought(thoughtId);
   emit("favorite", thoughtId);
+};
+
+// Helper functions for film elements
+const getElementLabel = (elementValue: string) => {
+  const element = FILM_ELEMENTS.find((elem) => elem.value === elementValue);
+  return element ? element.label : elementValue;
+};
+
+const getElementBgClass = (elementValue: string) => {
+  const element = FILM_ELEMENTS.find((elem) => elem.value === elementValue);
+  return element ? element.bgClass : 'bg-gray-100';
+};
+
+const getElementFgClass = (elementValue: string) => {
+  const element = FILM_ELEMENTS.find((elem) => elem.value === elementValue);
+  return element ? element.fgClass : 'text-gray-800';
 };
 </script>

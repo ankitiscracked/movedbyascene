@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col w-[80%] mx-auto">
     <!-- Loading State -->
-    <div v-if="loading" class="flex items-center justify-center h-64">
+    <div v-if="isPending" class="flex items-center justify-center h-64">
       <UIcon name="i-heroicons-arrow-path" class="text-4xl animate-spin" />
     </div>
 
@@ -13,11 +13,6 @@
             <div class="flex-1">
               <!-- Empty Scene Display -->
               <div class="relative aspect-video w-full max-w-4xl mb-8 mx-auto">
-                <img
-                  src="/placeholder-scene.jpg"
-                  alt="No scene available"
-                  class="w-full h-full object-cover rounded-xl opacity-50"
-                />
                 <div
                   class="absolute inset-0 flex flex-col items-center justify-center p-6 rounded-xl bg-white/10 backdrop-blur-sm"
                 >
@@ -174,39 +169,33 @@
 <script setup lang="ts">
 import TextThoughtCard from "~/components/TextThoughtCard.vue";
 import VoiceThoughtCard from "~/components/VoiceThoughtCard.vue";
+import { useQuery } from "@tanstack/vue-query";
 
 const route = useRoute();
 const toast = useToast();
 const { user } = useAuth();
-const {
-  scenes,
-  currentScene,
-  thoughts,
-  loading,
-  fetchSceneByDate,
-  fetchScenes,
-} = useScenes();
+const { scenes, fetchSceneByDate } = useScenes();
 
 // UI State
 const showTextInput = ref(false);
 const showVoiceInput = ref(false);
 const showAuthModal = ref(false);
 
-// Initialize
-onMounted(async () => {
-  await fetchScenes();
-  await fetchSceneByDate(route.params.date as string);
+const { data, isPending } = useQuery({
+  queryKey: ["thoughts", route.params.date],
+  queryFn: async () => await fetchSceneByDate(route.params.date as string),
+  enabled: !!route.params.date,
+  staleTime: 1000 * 30, // 1 minute
+  retry: false,
 });
 
-// Watch for route changes
-watch(
-  () => route.params.date,
-  async (newDate) => {
-    if (newDate) {
-      await fetchSceneByDate(newDate as string);
-    }
-  }
-);
+const currentScene = computed(() => {
+  return data.value?.currentScene;
+});
+
+const thoughts = computed(() => {
+  return data.value?.thoughts;
+});
 
 const openTextInput = () => {
   if (!user.value) {

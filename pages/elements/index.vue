@@ -7,13 +7,13 @@
       </div>
 
       <!-- Loading State -->
-      <div v-if="loading" class="flex items-center justify-center h-64">
+      <div v-if="isPending" class="flex items-center justify-center h-64">
         <UIcon name="i-heroicons-arrow-path" class="text-4xl animate-spin" />
       </div>
 
       <!-- No Thoughts State -->
       <div
-        v-else-if="!thoughts.length"
+        v-else-if="!thoughts"
         class="flex flex-col items-center justify-center h-64"
       >
         <p class="text-stone-600 mb-2">No thoughts found for this element.</p>
@@ -21,28 +21,34 @@
       </div>
 
       <!-- Thoughts Grid -->
-      <div v-else class="grid 2xl:grid-cols-3 xl:grid-cols-2 gap-6 mb-16">
+      <div v-else class="grid 2xl:grid-cols-4 xl:grid-cols-3 gap-6 mb-16">
         <UCard v-for="thought in thoughts" :key="thought.id" class="h-full">
-          <template #header>
-            <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2">
+            <NuxtLink
+              :to="`/profile/${thought.user.auth_uid}`"
+              class="flex flex-1 items-center gap-2"
+            >
               <UAvatar
                 :src="thought.user.avatar_url"
-                :alt="thought.user.username"
+                :alt="thought.user.full_name"
               />
-              <div>
-                <p class="font-medium">{{ thought.user.username }}</p>
-                <p class="text-sm text-stone-700">
-                  {{ formatDate(thought.created_at) }}
-                </p>
-              </div>
-            </div>
-          </template>
+
+              <p class="font-medium text-sm 2xl:text-base">
+                {{ thought.user.full_name }}
+              </p>
+            </NuxtLink>
+            <p class="text-sm text-stone-700">
+              {{ formatDate(thought.created_at) }}
+            </p>
+          </div>
 
           <!-- Thought Content -->
-          <div>
+          <div class="mt-4">
             <!-- Text Thought -->
             <div v-if="thought.content">
-              <p class="text-stone-700 font-medium">{{ thought.content }}</p>
+              <p class="text-stone-700 font-medium text-sm 2xl:text-base">
+                {{ thought.content }}
+              </p>
             </div>
 
             <!-- Voice Thought -->
@@ -55,37 +61,51 @@
 
             <!-- Film Elements -->
             <div class="mt-3 flex flex-wrap gap-1">
-              <UBadge
+              <span
                 v-for="element in thought.film_elements"
                 :key="element"
-                color="primary"
-                variant="soft"
-                size="xs"
+                class="px-2 py-1 text-xs rounded-full"
+                :class="[
+                  getElementBgClass(element),
+                  getElementFgClass(element),
+                ]"
               >
                 {{ getElementLabel(element) }}
-              </UBadge>
-            </div>
-
-            <!-- Scene Info -->
-            <div class="mt-4 border-t border-stone-100 pt-3">
-              <p class="text-sm font-medium">{{ thought.scene.title }}</p>
-              <p class="text-xs text-stone-500">
-                {{ thought.scene.movie_title }}
-              </p>
+              </span>
             </div>
           </div>
 
-          <template #footer>
-            <UButton
-              size="xs"
-              variant="ghost"
-              :to="`/scenes/${getSceneDate(thought.scene_id)}`"
-              icon="i-heroicons-arrow-right"
-              class="text-xs"
+          <div class="flex justify-between items-center mt-6">
+            <NuxtLink :to="`/scenes/${thought.scene.date_featured}`">
+              <div class="flex items-center gap-2">
+                <UIcon name="i-ph-film-slate" class="text-stone-500 text-sm" />
+                <div class="flex flex-col">
+                  <p class="text-sm font-medium">{{ thought.scene.title }}</p>
+                  <p class="text-xs text-stone-500">
+                    {{ thought.scene.movie_title }}
+                  </p>
+                </div>
+              </div>
+            </NuxtLink>
+            <button
+              v-if="user && !isCurrentUser(thought)"
+              @click="onFavoriteClick"
+              class="text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 focus:outline-none transition-colors"
+              :class="{
+                'text-red-500 dark:text-red-400': thought.is_favorited,
+              }"
+              :title="
+                thought.is_favorited
+                  ? 'Remove from favorites'
+                  : 'Add to favorites'
+              "
             >
-              View Scene
-            </UButton>
-          </template>
+              <UIcon
+                :name="thought.is_favorited ? 'uil:heart-fill' : 'uil:heart'"
+                class="w-5 h-5"
+              />
+            </button>
+          </div>
         </UCard>
       </div>
     </main>
@@ -94,13 +114,12 @@
 
 <script setup lang="ts">
 import { FILM_ELEMENTS } from "~/utils/constants";
-import { useThoughts } from "~/composables/useThoughts";
+import { useQuery, useQueryClient } from "@tanstack/vue-query";
+import type { Thought } from "~/types";
 
 const { getThoughtsByFilmElement } = useThoughts();
 const { scenes } = useScenes();
-
-const loading = ref(false);
-const thoughts = ref<any[]>([]);
+const { user } = useAuth();
 
 // Tabs for film elements
 const filmElementTabs = computed(() => {
@@ -115,10 +134,15 @@ const filmElementTabs = computed(() => {
 
 const selectedElement = ref(FILM_ELEMENTS[0].value);
 
-// Watch for element changes
-watch(selectedElement, async (newValue) => {
-  await fetchThoughtsByElement(newValue);
+const { data: thoughts, isPending } = useQuery({
+  queryKey: ["thoughts", selectedElement],
+  queryFn: async () => await getThoughtsByFilmElement(selectedElement.value),
+  staleTime: 1000 * 30, // 30 seconds
 });
+
+const isCurrentUser = (thought: Thought) => {
+  return user.value?.id === thought.user_uid;
+};
 
 // Format date
 const formatDate = (date: string) => {
@@ -135,29 +159,23 @@ const getElementLabel = (elementValue: string) => {
   return element ? element.label : elementValue;
 };
 
+// Get element background class
+const getElementBgClass = (elementValue: string) => {
+  const element = FILM_ELEMENTS.find((elem) => elem.value === elementValue);
+  return element ? element.bgClass : "bg-gray-100";
+};
+
+// Get element foreground (text) class
+const getElementFgClass = (elementValue: string) => {
+  const element = FILM_ELEMENTS.find((elem) => elem.value === elementValue);
+  return element ? element.fgClass : "text-gray-800";
+};
+
 // Get scene date from scene_id for routing
 const getSceneDate = (sceneId: string) => {
-  const scene = scenes.value.find((s) => s.scene_id.toString() === sceneId);
+  const scene = scenes.value?.find((s) => s.scene_id.toString() === sceneId);
   return scene ? scene.date_featured : "";
 };
-
-// Fetch thoughts by element
-const fetchThoughtsByElement = async (element: string) => {
-  loading.value = true;
-  try {
-    const data = await getThoughtsByFilmElement(element);
-    thoughts.value = data || [];
-  } catch (error) {
-    console.error("Error fetching thoughts by element:", error);
-  } finally {
-    loading.value = false;
-  }
-};
-
-// On mount
-onMounted(async () => {
-  await fetchThoughtsByElement(selectedElement.value);
-});
 
 // Add to head
 useHead({

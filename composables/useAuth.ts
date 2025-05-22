@@ -1,42 +1,45 @@
 import type { User } from "@supabase/supabase-js";
+import { useQuery } from "@tanstack/vue-query";
 import type { User as AppUser } from "~/types";
 
 export const useAuth = () => {
   const { $supabase } = useNuxtApp();
-  const user = useState<User | null>(() => null);
-  const appUser = useState<AppUser | null>(() => null);
-  const loading = ref(true);
 
-  // Initialize auth state
-  const init = async () => {
-    try {
+  onMounted(() => {
+    init();
+  });
+
+  const {
+    data: user,
+    isPending: loading,
+    refetch,
+  } = useQuery({
+    queryKey: ["user"],
+    queryFn: async () => {
       const {
         data: { session },
       } = await $supabase.auth.getSession();
-      user.value = session?.user ?? null;
+      return session?.user ?? null;
+    },
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
 
-      if (user.value) {
-        await fetchUserProfile();
-      }
+  const { data: appUser } = useQuery({
+    queryKey: ["userProfile"],
+    queryFn: () => fetchUserProfile(),
+    enabled: !!user.value,
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
 
-      const {
-        data: { subscription },
-      } = $supabase.auth.onAuthStateChange(async (_event, session) => {
-        user.value = session?.user ?? null;
+  // Initialize auth state
+  const init = async () => {
+    const {
+      data: { subscription },
+    } = $supabase.auth.onAuthStateChange(async (_event, session) => {
+      refetch();
+    });
 
-        if (user.value) {
-          await fetchUserProfile();
-        } else {
-          appUser.value = null;
-        }
-      });
-
-      return () => subscription.unsubscribe();
-    } catch (error) {
-      console.error("Error initializing auth:", error);
-    } finally {
-      loading.value = false;
-    }
+    return () => subscription.unsubscribe();
   };
 
   // Fetch user profile from the users table
@@ -123,10 +126,8 @@ export const useAuth = () => {
     user,
     appUser,
     loading,
-    init,
     signIn,
     signUp,
     signOut,
-    fetchUserProfile,
   };
 };

@@ -90,21 +90,30 @@ import { useDateFormat } from "@vueuse/core";
 import { useAuth } from "~/composables/useAuth";
 import { useThoughts } from "~/composables/useThoughts";
 import type { User, Thought } from "~/types";
+import { useQuery } from "@tanstack/vue-query";
 
 const { $supabase } = useNuxtApp();
 
 const route = useRoute();
 const userId = computed(() => route.params.id as string);
-const { user: currentUser } = useAuth();
 const { fetchUserThoughts, fetchUserFavorites, toggleFavoriteThought } =
   useThoughts();
+const { appUser: profileUser } = useAuth();
 
 const loading = ref(true);
 const error = ref<string | null>(null);
-const profileUser = ref<User | null>(null);
-const userThoughts = ref<Thought[]>([]);
-const favoriteThoughts = ref<Thought[]>([]);
-const activeTab = ref("thoughts");
+
+const { data: userThoughts } = useQuery({
+  queryKey: ["userThoughts", userId],
+  queryFn: async () => await fetchUserThoughts(userId.value),
+  enabled: !!userId.value,
+});
+
+const { data: favoriteThoughts } = useQuery({
+  queryKey: ["userFavorites", userId],
+  queryFn: async () => await fetchUserFavorites(userId.value),
+  enabled: !!userId.value,
+});
 
 const tabItems = [
   {
@@ -135,33 +144,4 @@ const toggleFavorite = async (thoughtId: string) => {
     console.error("Error toggling favorite:", err);
   }
 };
-
-onMounted(async () => {
-  try {
-    loading.value = true;
-
-    // Fetch user profile, thoughts, and favorites
-    const { data: userData, error: userError } = await $supabase
-      .from("users")
-      .select("*")
-      .eq("auth_uid", userId.value)
-      .single();
-
-    if (userError) throw userError;
-    if (!userData) throw new Error("User not found");
-
-    profileUser.value = userData as User;
-
-    // Fetch thoughts by this user
-    userThoughts.value = await fetchUserThoughts(userId.value);
-
-    // Fetch favorites by this user
-    favoriteThoughts.value = await fetchUserFavorites(userId.value);
-  } catch (err: any) {
-    console.error("Error loading profile:", err);
-    error.value = err.message || "Failed to load profile";
-  } finally {
-    loading.value = false;
-  }
-});
 </script>

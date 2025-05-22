@@ -18,17 +18,18 @@
         <div class="w-full">
           <p class="text-sm text-stone-600 mb-2">Film Elements (choose up to 2)</p>
           <div class="flex flex-wrap gap-2">
-            <UBadge
+            <span
               v-for="element in FILM_ELEMENTS"
               :key="element.value"
-              :color="selectedElements.includes(element.value) ? 'primary' : 'gray'"
-              variant="soft"
-              size="lg"
-              class="cursor-pointer"
+              class="px-2 py-1 text-sm rounded-full cursor-pointer"
+              :class="[
+                selectedElements.includes(element.value) ? element.bgClass : 'bg-gray-100',
+                selectedElements.includes(element.value) ? element.fgClass : 'text-gray-800'
+              ]"
               @click="toggleElement(element.value)"
             >
               {{ element.label }}
-            </UBadge>
+            </span>
           </div>
           <p v-if="selectedElements.length >= 2" class="text-xs text-stone-500 mt-1">
             Maximum 2 elements selected

@@ -219,8 +219,8 @@ export const useThoughts = () => {
         .select(
           `
           *,
-          scene:scenes(title, movie_title),
-          user:users(full_name, avatar_url)
+          scene:scenes(title, movie_title, date_featured),
+          user:users(full_name, avatar_url, auth_uid)
         `
         )
         .contains("film_elements", [element])
