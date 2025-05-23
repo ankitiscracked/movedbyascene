@@ -1,12 +1,19 @@
 import type { Thought, Favorite } from "~/types";
+import { useQuery } from "@tanstack/vue-query";
 
 export const useThoughts = () => {
   const { $supabase } = useNuxtApp();
   const { user } = useAuth();
   const thoughts = ref<Thought[]>([]);
-  const userFavorites = ref<Favorite[]>([]);
   const loading = ref(false);
   const error = ref<string | null>(null);
+
+  const { data: userFavorites, refetch: refetchUserFavorites } = useQuery({
+    queryKey: ["userFavorites"],
+    queryFn: () => fetchUserFavorites(user.value!.id),
+    enabled: !!user.value,
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
 
   // Fetch thoughts for a specific scene
   const fetchThoughts = async (sceneId: string) => {
@@ -184,30 +191,6 @@ export const useThoughts = () => {
     }
   };
 
-  // Get a user's thoughts
-  const getUserThoughts = async (userId: string) => {
-    loading.value = true;
-    error.value = null;
-
-    try {
-      const { data, error: supabaseError } = await $supabase
-        .from("thoughts")
-        .select("*")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false });
-
-      if (supabaseError) throw supabaseError;
-
-      return data as Thought[];
-    } catch (err: any) {
-      console.error("Error fetching user thoughts:", err);
-      error.value = err.message;
-      return [];
-    } finally {
-      loading.value = false;
-    }
-  };
-
   // Get thoughts by film element
   const getThoughtsByFilmElement = async (element: string) => {
     loading.value = true;
@@ -240,21 +223,13 @@ export const useThoughts = () => {
 
   // Toggle favorite status for a thought
   const toggleFavoriteThought = async (thoughtId: string) => {
-    if (!user.value) {
-      error.value = "You must be logged in to favorite a thought";
-      return null;
-    }
-
-    loading.value = true;
-    error.value = null;
-
     const tableName = "favorite_thoughts";
     try {
       // Check if the thought is already favorited
       const { data: existingFavorite, error: checkError } = await $supabase
         .from(tableName)
         .select("id")
-        .eq("user_uid", user.value.id)
+        .eq("user_uid", user.value!.id)
         .eq("thought_id", thoughtId)
         .maybeSingle();
 
@@ -268,96 +243,45 @@ export const useThoughts = () => {
           .eq("id", existingFavorite.id);
 
         if (deleteError) throw deleteError;
-
-        // Update local state
-        userFavorites.value = userFavorites.value.filter(
-          (fav) => fav.thought_id !== thoughtId
-        );
-
-        // Update the thought's is_favorited status
-        const thoughtIndex = thoughts.value.findIndex(
-          (t) => t.thought_id.toString() === thoughtId
-        );
-        if (thoughtIndex !== -1) {
-          thoughts.value[thoughtIndex].is_favorited = false;
-        }
-
-        return { favorited: false };
       } else {
         // If not favorited, add it
-        const { data: newFavorite, error: insertError } = await $supabase
+        const { error: insertError } = await $supabase
           .from(tableName)
           .insert({
-            user_uid: user.value.id,
+            user_uid: user.value!.id,
             thought_id: thoughtId,
           })
           .select()
           .single();
 
         if (insertError) throw insertError;
-
-        // Update local state
-        userFavorites.value.push(newFavorite as Favorite);
-
-        // Update the thought's is_favorited status
-        const thoughtIndex = thoughts.value.findIndex(
-          (t) => t.thought_id.toString() === thoughtId
-        );
-        if (thoughtIndex !== -1) {
-          thoughts.value[thoughtIndex].is_favorited = true;
-        }
-
-        return { favorited: true };
       }
+      refetchUserFavorites(); // Refetch user favorites to update the UI
     } catch (err: any) {
       console.error("Error toggling favorite:", err);
-      error.value = err.message;
-      return null;
-    } finally {
-      loading.value = false;
+      throw err;
     }
   };
 
   // Fetch user's favorite thoughts
   const fetchUserFavorites = async (userId: string) => {
-    loading.value = true;
-    error.value = null;
-
-    try {
-      const { data, error: supabaseError } = await $supabase
-        .from("favorite_thoughts")
-        .select(
-          `
+    const { data, error: supabaseError } = await $supabase
+      .from("favorite_thoughts")
+      .select(
+        `
           *,
           thought:thoughts(
             *,
             user:users(full_name, avatar_url)
           )
         `
-        )
-        .eq("user_uid", userId)
-        .order("created_at", { ascending: false });
+      )
+      .eq("user_uid", userId)
+      .order("created_at", { ascending: false });
 
-      if (supabaseError) throw supabaseError;
+    if (supabaseError) throw supabaseError;
 
-      // Extract the thought objects from the nested data and add is_favorited flag
-      const favoriteThoughts = data.map((item) => ({
-        ...item.thought,
-        is_favorited: true,
-      })) as Thought[];
-
-      if (userId === user.value?.id) {
-        userFavorites.value = data as Favorite[];
-      }
-
-      return favoriteThoughts;
-    } catch (err: any) {
-      console.error("Error fetching user favorites:", err);
-      error.value = err.message;
-      return [];
-    } finally {
-      loading.value = false;
-    }
+    return data as Favorite[];
   };
 
   // Fetch thoughts by a specific user
@@ -418,10 +342,9 @@ export const useThoughts = () => {
     addThought,
     updateThought,
     deleteThought,
-    getUserThoughts,
     getThoughtsByFilmElement,
     toggleFavoriteThought,
-    fetchUserFavorites,
     fetchUserThoughts,
+    fetchUserFavorites,
   };
 };

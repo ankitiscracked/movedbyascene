@@ -18,34 +18,6 @@
           }}</span>
         </NuxtLink>
       </div>
-      <div class="flex items-center">
-        <button
-          v-if="user && !canFavourite"
-          @click="onFavoriteClick"
-          class="text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 focus:outline-none transition-colors"
-          :class="{ 'text-red-500 dark:text-red-400': thought.is_favorited }"
-          :title="
-            thought.is_favorited ? 'Remove from favorites' : 'Add to favorites'
-          "
-        >
-          <UIcon
-            :name="thought.is_favorited ? 'uil:heart-fill' : 'uil:heart'"
-            class="w-5 h-5"
-          />
-        </button>
-
-        <UDropdownMenu
-          v-if="canFavourite"
-          :items="menuItems"
-          :popper="{ placement: 'bottom-end' }"
-        >
-          <UButton
-            variant="ghost"
-            icon="i-heroicons-ellipsis-horizontal-20-solid"
-            class="ml-2"
-          />
-        </UDropdownMenu>
-      </div>
     </div>
 
     <!-- Card Content -->
@@ -71,8 +43,23 @@
     </div>
 
     <!-- Card Footer -->
-    <div class="mt-8 text-xs text-stone-500">
-      <span>{{ formatDate(thought.created_at) }}</span>
+    <div class="mt-8 flex justify-between items-center">
+      <span class="text-xs text-stone-500">{{
+        formatDate(thought.created_at)
+      }}</span>
+      <ThoughtFavouriteButton :thought="thought" />
+
+      <UDropdownMenu
+        v-if="isCurrentUser"
+        :items="menuItems"
+        :popper="{ placement: 'bottom-end' }"
+      >
+        <UButton
+          variant="ghost"
+          icon="i-heroicons-ellipsis-horizontal-20-solid"
+          class="ml-2"
+        />
+      </UDropdownMenu>
     </div>
   </UCard>
 </template>
@@ -80,7 +67,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { Thought } from "~/types";
-import { useThoughts } from "~/composables/useThoughts";
 import { useAuth } from "~/composables/useAuth";
 import { FILM_ELEMENTS } from "~/utils/constants";
 
@@ -95,16 +81,15 @@ const emit = defineEmits<{
 }>();
 
 const { user } = useAuth();
-const { toggleFavoriteThought } = useThoughts();
 
-const canFavourite = computed(() => {
+const isCurrentUser = computed(() => {
   return user.value && user.value?.id === props.thought.user_uid;
 });
 
 const menuItems = computed(() => {
   const items = [];
 
-  if (canFavourite.value) {
+  if (isCurrentUser.value) {
     items.push(
       {
         label: "Edit",
@@ -147,12 +132,6 @@ const formatDate = (dateString: string) => {
       date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     );
   }
-};
-
-const onFavoriteClick = async () => {
-  const thoughtId = props.thought.thought_id.toString();
-  await toggleFavoriteThought(thoughtId);
-  emit("favorite", thoughtId);
 };
 
 // Helper functions for film elements

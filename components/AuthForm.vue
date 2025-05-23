@@ -59,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-const { signIn, signUp, fetchUserProfile } = useAuth();
+const { signIn, signUp } = useAuth();
 const emit = defineEmits(["close", "success"]);
 
 // Props with defaults
@@ -67,6 +67,10 @@ const props = defineProps({
   initialMode: {
     type: String,
     default: "login", // 'login' or 'signup'
+  },
+  onAuthSuccess: {
+    type: Function,
+    default: () => {},
   },
 });
 
@@ -90,8 +94,6 @@ const handleAuth = async () => {
 
     if (isLogin.value) {
       await signIn(authForm.value.email, authForm.value.password);
-      // Fetch user profile after successful login
-      await fetchUserProfile();
     } else {
       await signUp(
         authForm.value.email,
@@ -108,10 +110,7 @@ const handleAuth = async () => {
 
     // Reset form after successful authentication
     authForm.value = { fullName: "", email: "", password: "" };
-
-    // Emit success
-    emit("success");
-    emit("close");
+    props.onAuthSuccess();
   } catch (error: any) {
     console.error("Authentication error:", error);
     errorMessage.value = error.message || "Authentication failed";

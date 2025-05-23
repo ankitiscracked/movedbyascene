@@ -19,7 +19,7 @@ export const useAuth = () => {
       const {
         data: { session },
       } = await $supabase.auth.getSession();
-      return session?.user ?? null;
+      return session?.user;
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
   });

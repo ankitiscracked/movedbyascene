@@ -18,35 +18,6 @@
           }}</span>
         </NuxtLink>
       </div>
-      <div class="flex items-center">
-        <button
-          v-if="user && !isCurrentUser"
-          @click="onFavoriteClick"
-          class="text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 focus:outline-none transition-colors"
-          :class="{ 'text-red-500 dark:text-red-400': thought.is_favorited }"
-          :title="
-            thought.is_favorited ? 'Remove from favorites' : 'Add to favorites'
-          "
-        >
-          <UIcon
-            :name="thought.is_favorited ? 'uil:heart-fill' : 'uil:heart'"
-            class="w-5 h-5"
-          />
-        </button>
-
-        <UDropdown
-          v-if="isCurrentUser"
-          :items="menuItems"
-          :popper="{ placement: 'bottom-end' }"
-        >
-          <UButton
-            color="gray"
-            variant="ghost"
-            icon="i-heroicons-ellipsis-horizontal-20-solid"
-            class="ml-2"
-          />
-        </UDropdown>
-      </div>
     </div>
 
     <!-- Audio Player -->
@@ -73,8 +44,41 @@
     </div>
 
     <!-- Card Footer -->
-    <div class="mt-8 text-xs text-stone-500 dark:text-gray-400">
-      <span>{{ formatDate(thought.created_at) }}</span>
+    <div class="mt-8 flex justify-between items-center">
+      <span class="text-xs text-stone-500 dark:text-gray-400">{{
+        formatDate(thought.created_at)
+      }}</span>
+      <div class="flex items-center">
+        <UButton
+          variant="ghost"
+          size="xs"
+          v-if="user && !isCurrentUser"
+          @click="onFavoriteClick"
+          class="text-gray-500 hover:text-pink-500 focus:outline-none transition-colors"
+          :class="{ 'text-pink-500 ': favoritedByUser }"
+          :title="
+            favoritedByUser ? 'Remove from favorites' : 'Add to favorites'
+          "
+        >
+          <UIcon
+            :name="favoritedByUser ? 'i-ph-heart-fill' : 'i-ph-heart'"
+            class="w-5 h-5"
+          />
+        </UButton>
+
+        <UDropdownMenu
+          v-if="isCurrentUser"
+          :items="menuItems"
+          :popper="{ placement: 'bottom-end' }"
+        >
+          <UButton
+            color="gray"
+            variant="ghost"
+            icon="i-heroicons-ellipsis-horizontal-20-solid"
+            class="ml-2"
+          />
+        </UDropdownMenu>
+      </div>
     </div>
   </UCard>
 </template>
@@ -96,10 +100,17 @@ const emit = defineEmits<{
 }>();
 
 const { user } = useAuth();
-const { toggleFavoriteThought } = useThoughts();
+const { toggleFavoriteThought, userFavorites } = useThoughts();
+const toast = useToast();
 
 const isCurrentUser = computed(() => {
   return user.value?.id === props.thought.user_uid;
+});
+
+const favoritedByUser = computed(() => {
+  return userFavorites.value!.some(
+    (favorite) => favorite.thought_id === props.thought.thought_id
+  );
 });
 
 const menuItems = computed(() => {
@@ -144,9 +155,13 @@ const formatDate = (dateString: string) => {
 };
 
 const onFavoriteClick = async () => {
-  const thoughtId = props.thought.thought_id.toString();
-  await toggleFavoriteThought(thoughtId);
-  emit("favorite", thoughtId);
+  try {
+    const thoughtId = props.thought.thought_id.toString();
+    await toggleFavoriteThought(thoughtId);
+  } catch (error) {
+    console.error("Error toggling favorite:", error);
+    toast.add({ title: "Error toggling favorite" });
+  }
 };
 
 // Helper functions for film elements
@@ -157,11 +172,11 @@ const getElementLabel = (elementValue: string) => {
 
 const getElementBgClass = (elementValue: string) => {
   const element = FILM_ELEMENTS.find((elem) => elem.value === elementValue);
-  return element ? element.bgClass : 'bg-gray-100';
+  return element ? element.bgClass : "bg-gray-100";
 };
 
 const getElementFgClass = (elementValue: string) => {
   const element = FILM_ELEMENTS.find((elem) => elem.value === elementValue);
-  return element ? element.fgClass : 'text-gray-800';
+  return element ? element.fgClass : "text-gray-800";
 };
 </script>

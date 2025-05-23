@@ -87,24 +87,7 @@
                 </div>
               </div>
             </NuxtLink>
-            <button
-              v-if="user && !isCurrentUser(thought)"
-              @click="onFavoriteClick"
-              class="text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 focus:outline-none transition-colors"
-              :class="{
-                'text-red-500 dark:text-red-400': thought.is_favorited,
-              }"
-              :title="
-                thought.is_favorited
-                  ? 'Remove from favorites'
-                  : 'Add to favorites'
-              "
-            >
-              <UIcon
-                :name="thought.is_favorited ? 'uil:heart-fill' : 'uil:heart'"
-                class="w-5 h-5"
-              />
-            </button>
+            <ThoughtFavouriteButton :thought="thought" />
           </div>
         </UCard>
       </div>

@@ -1,98 +1,124 @@
 <template>
   <UApp>
-    <header class="flex flex-col items-center">
-      <div class="flex items-center justify-between py-2 w-[80%] mx-auto">
-        <NuxtLink
-          to="/"
-          class="flex items-center text-xl font-bold text-stone-800 mr-8"
-        >
-          <UIcon name="i-ph-film-slate" class="text-2xl text-stone-700 mr-2" />
-          Moved By A Scene
-        </NuxtLink>
-        <div>
-          <template v-if="user">
-            <UDropdownMenu :items="userMenuItems">
-              <UButton
-                variant="ghost"
-                color="gray"
-                class="flex items-center gap-2 py-2 cursor-pointer"
-              >
-                <UAvatar
-                  :src="appUser?.avatar_url || user?.user_metadata?.avatar_url"
-                  :alt="appUser?.full_name || user?.email"
-                  size="sm"
-                />
-                <span>{{ appUser?.full_name || user?.email }}</span>
-                <UIcon name="i-heroicons-chevron-down" />
-              </UButton>
+    <div class="flex flex-col min-h-screen">
+      <div class="flex-1 h-full">
+        <header class="flex flex-col items-center">
+          <div class="flex items-center justify-between py-2 w-[80%] mx-auto">
+            <NuxtLink
+              to="/"
+              class="flex items-center text-xl font-bold text-stone-800 mr-8"
+            >
+              <UIcon
+                name="i-ph-film-slate"
+                class="text-2xl text-stone-700 mr-2"
+              />
+              Moved By A Scene
+            </NuxtLink>
+            <div>
+              <template v-if="user">
+                <UDropdownMenu :items="userMenuItems">
+                  <UButton
+                    variant="ghost"
+                    color="gray"
+                    class="flex items-center gap-2 py-2 cursor-pointer"
+                  >
+                    <UAvatar
+                      :src="
+                        appUser?.avatar_url || user?.user_metadata?.avatar_url
+                      "
+                      :alt="appUser?.full_name || user?.email"
+                      size="sm"
+                    />
+                    <span>{{ appUser?.full_name || user?.email }}</span>
+                    <UIcon name="i-heroicons-chevron-down" />
+                  </UButton>
 
-              <template #logout>
+                  <template #logout>
+                    <UButton
+                      variant="ghost"
+                      class="flex items-center gap-2 py-2 cursor-pointer"
+                      @click="signOut()"
+                    >
+                      <UIcon name="i-heroicons-arrow-right-on-rectangle" />
+                      Sign Out
+                    </UButton>
+                  </template>
+                </UDropdownMenu>
+              </template>
+              <template v-else>
                 <UButton
                   variant="ghost"
-                  class="flex items-center gap-2 py-2 cursor-pointer"
-                  @click="signOut()"
+                  @click="openAuthModal('login')"
+                  class="text-stone-700 hover:text-stone-900"
                 >
-                  <UIcon name="i-heroicons-arrow-right-on-rectangle" />
-                  Sign Out
+                  Sign In
+                </UButton>
+                <UButton
+                  color="gray"
+                  @click="openAuthModal('signup')"
+                  class="bg-stone-800 text-white hover:bg-stone-700 ml-2"
+                >
+                  Sign Up
                 </UButton>
               </template>
-            </UDropdownMenu>
-          </template>
-          <template v-else>
-            <UButton
-              variant="ghost"
-              @click="openAuthModal('login')"
-              class="text-stone-700 hover:text-stone-900"
-            >
-              Sign In
-            </UButton>
-            <UButton
-              color="gray"
-              @click="openAuthModal('signup')"
-              class="bg-stone-800 text-white hover:bg-stone-700 ml-2"
-            >
-              Sign Up
-            </UButton>
-          </template>
-        </div>
-      </div>
-      <div class="flex items-center">
-        <!-- Main Navigation -->
-        <nav class="flex items-center space-x-6">
-          <UButton
-            variant="outline"
-            class="text-stone-500 hover:text-stone-900 border-none"
-            :class="{
-              'font-bold bg-stone-100 text-stone-700': activeTab === '/',
-            }"
-            @click="navigateTo('/')"
-          >
-            Scene of the day
-          </UButton>
-          <UButton
-            variant="outline"
-            class="text-stone-500 hover:text-stone-900 border-none"
-            :class="{
-              'font-bold bg-stone-100 text-stone-700':
-                activeTab === '/elements',
-            }"
-            @click="navigateTo('/elements')"
-          >
-            Film Elements
-          </UButton>
-        </nav>
-      </div>
-    </header>
+            </div>
+          </div>
+          <div class="flex items-center">
+            <!-- Main Navigation -->
+            <nav class="flex items-center space-x-6">
+              <UButton
+                variant="outline"
+                class="text-stone-500 hover:text-stone-900 border-none"
+                :class="{
+                  'font-bold bg-stone-100 text-stone-700': activeTab === '/',
+                }"
+                @click="navigateTo('/')"
+              >
+                Scene of the day
+              </UButton>
+              <UButton
+                variant="outline"
+                class="text-stone-500 hover:text-stone-900 border-none"
+                :class="{
+                  'font-bold bg-stone-100 text-stone-700':
+                    activeTab === '/elements',
+                }"
+                @click="navigateTo('/elements')"
+              >
+                Film Elements
+              </UButton>
+            </nav>
+          </div>
+        </header>
 
-    <slot />
-
+        <slot />
+      </div>
+      <footer
+        class="flex items-center justify-center mb-4 mt-auto gap-3 place-items-end"
+      >
+        <span class="flex items-center text-xs">
+          Made with <UIcon name="i-ph-heart" class="mx-1" /> by
+          <a
+            href="https://twitter.com/ankitiscracked"
+            target="_blank"
+            class="ml-1"
+            >ankit</a
+          >
+        </span>
+        <span> • </span>
+        <NuxtLink
+          to="/about"
+          class="text-stone-500 text-sm hover:text-stone-700 hover:font-normal"
+          >About</NuxtLink
+        >
+      </footer>
+    </div>
     <!-- Auth Modal -->
     <UDrawer v-model:open="showAuthModal" :ui="{ width: 'max-w-md' }">
       <template #content>
         <AuthForm
           :initial-mode="authModalMode"
-          @close="showAuthModal = false"
-          @success="onAuthSuccess"
+          :onAuthSuccess="onAuthSuccess"
         />
       </template>
     </UDrawer>
@@ -158,7 +184,7 @@ const userMenuItems = computed(() => [
     {
       label: "Your Profile",
       icon: "i-heroicons-user",
-      click: () => router.push(`/profile/${user.value?.id}`),
+      onSelect: () => router.push(`/profile/${user.value?.id}`),
     },
     {
       label: "Settings",

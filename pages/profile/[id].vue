@@ -9,7 +9,6 @@
     </div>
 
     <div v-else class="flex flex-col gap-8 mx-auto">
-      <!-- Profile Sidebar -->
       <div class="border-1 border-stone-200 rounded-md w-[60%] mx-auto">
         <div class="bg-white dark:bg-gray-800 rounded-lg p-6">
           <div class="flex flex-col items-center text-center mb-6">
@@ -37,20 +36,16 @@
               class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4"
             >
               <template v-for="thought in userThoughts" :key="thought.id">
-                <TextThoughtCard
-                  v-if="thought.content"
-                  :thought="thought"
-                  @favorite="toggleFavorite"
-                />
+                <TextThoughtCard v-if="thought.content" :thought="thought" />
                 <VoiceThoughtCard
                   v-else-if="thought.audio_url"
                   :thought="thought"
-                  @favorite="toggleFavorite"
                 />
               </template>
             </div>
             <div v-else class="text-center py-12 text-gray-500">
-              This user hasn't shared any thoughts yet.
+              {{ isCurrentUser ? "You haven't" : "This user hasn't" }} shared
+              any thoughts yet.
             </div>
           </template>
 
@@ -61,15 +56,10 @@
               class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4"
             >
               <template v-for="thought in favoriteThoughts" :key="thought.id">
-                <TextThoughtCard
-                  v-if="thought.content"
-                  :thought="thought"
-                  @favorite="toggleFavorite"
-                />
+                <TextThoughtCard v-if="thought.content" :thought="thought" />
                 <VoiceThoughtCard
                   v-else-if="thought.audio_url"
                   :thought="thought"
-                  @favorite="toggleFavorite"
                 />
               </template>
             </div>
@@ -84,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed } from "vue";
 import { useRoute } from "vue-router";
 import { useDateFormat } from "@vueuse/core";
 import { useAuth } from "~/composables/useAuth";
@@ -92,27 +82,33 @@ import { useThoughts } from "~/composables/useThoughts";
 import type { User, Thought } from "~/types";
 import { useQuery } from "@tanstack/vue-query";
 
-const { $supabase } = useNuxtApp();
-
 const route = useRoute();
 const userId = computed(() => route.params.id as string);
-const { fetchUserThoughts, fetchUserFavorites, toggleFavoriteThought } =
-  useThoughts();
-const { appUser: profileUser } = useAuth();
 
-const loading = ref(true);
+const { fetchUserThoughts, fetchUserFavorites } = useThoughts();
+const { appUser: profileUser } = useAuth();
+const { user } = useAuth();
+
 const error = ref<string | null>(null);
 
-const { data: userThoughts } = useQuery({
+const { data: userThoughts, isLoading: loadingUserThoughts } = useQuery({
   queryKey: ["userThoughts", userId],
   queryFn: async () => await fetchUserThoughts(userId.value),
   enabled: !!userId.value,
 });
 
-const { data: favoriteThoughts } = useQuery({
+const { data: favoriteThoughts, isLoading: loadingUserFavorites } = useQuery({
   queryKey: ["userFavorites", userId],
   queryFn: async () => await fetchUserFavorites(userId.value),
   enabled: !!userId.value,
+});
+
+const loading = computed(() => {
+  return loadingUserThoughts.value || loadingUserFavorites.value;
+});
+
+const isCurrentUser = computed(() => {
+  return user.value?.id === userId.value;
 });
 
 const tabItems = [
@@ -133,15 +129,5 @@ const tabItems = [
 const formatDate = (dateString?: string) => {
   if (!dateString) return "N/A";
   return useDateFormat(new Date(dateString), "MMMM D, YYYY").value;
-};
-
-const toggleFavorite = async (thoughtId: string) => {
-  try {
-    await toggleFavoriteThought(thoughtId);
-    // Refresh favorites list
-    favoriteThoughts.value = await fetchUserFavorites(userId.value);
-  } catch (err) {
-    console.error("Error toggling favorite:", err);
-  }
 };
 </script>

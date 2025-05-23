@@ -33,6 +33,6 @@ export interface Thought {
 export interface Favorite {
   id: string;
   user_id: string;
-  thought_id: string;
+  thought_id: id;
   created_at: string;
 }
