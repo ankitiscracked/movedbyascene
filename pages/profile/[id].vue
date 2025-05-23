@@ -15,12 +15,93 @@
             <UAvatar
               :src="profileUser?.avatar_url"
               :alt="profileUser?.full_name"
-              class="w-32 h-32 mb-4"
+              class="w-24 h-24 mb-4"
             />
             <h2 class="mt-4 text-xl font-bold">{{ profileUser?.full_name }}</h2>
             <p class="text-sm text-gray-500 dark:text-gray-400">
               Member since {{ formatDate(profileUser?.created_at) }}
             </p>
+          </div>
+
+          <!-- Film Watching Reason Section -->
+          <div v-if="isCurrentUser" class="mt-6">
+            <div v-if="!isEditingReason">
+              <!-- Accordion-style container -->
+              <div class="w-full">
+                <!-- Header with edit button -->
+                <div
+                  @click="startEditingReason"
+                  class="py-2 px-4 mx-auto cursor-pointer hover:bg-stone-100 transition-colors rounded-full flex items-center justify-center gap-3 max-w-max"
+                >
+                  <span
+                    class="text-gray-700 dark:text-gray-300 select-none font-medium"
+                  >
+                    Why do you watch films?
+                  </span>
+                  <UIcon
+                    name="i-heroicons-pencil-square"
+                    class="w-4 h-4 text-gray-400"
+                  />
+                </div>
+
+                <!-- Answer content with fixed height and expansion -->
+                <div v-if="profileUser?.film_watching_reason" class="mt-2">
+                  <div
+                    :class="[
+                      'px-4 py-2 text-gray-700 dark:text-gray-300 transition-all duration-200',
+                      isExpanded ? 'max-h-none' : 'max-h-20 overflow-hidden',
+                    ]"
+                  >
+                    <div class="whitespace-pre-wrap text-stone-700">
+                      {{ profileUser.film_watching_reason }}
+                    </div>
+                  </div>
+
+                  <!-- Expand/Collapse button if text is long -->
+                  <div
+                    v-if="profileUser.film_watching_reason.length > 100"
+                    class="px-4 pb-2 flex justify-center items-center gap-2 w-full"
+                  >
+                    <UButton
+                      v-if="!isExpanded"
+                      variant="ghost"
+                      size="sm"
+                      @click="isExpanded = !isExpanded"
+                      class="text-sm text-stone-400"
+                      trailing-icon="i-ph-caret-down"
+                      >Show more</UButton
+                    >
+                    <UButton
+                      v-if="isExpanded"
+                      variant="ghost"
+                      size="sm"
+                      @click="isExpanded = !isExpanded"
+                      class="text-sm text-stone-400"
+                      trailing-icon="i-ph-caret-up"
+                      >Show less</UButton
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div v-else class="space-y-3">
+              <UTextarea
+                v-model="reasonInput"
+                placeholder="Why do you watch films?"
+                :rows="4"
+                autofocus
+                class="w-full"
+              />
+              <div class="flex gap-2 justify-center">
+                <UButton @click="saveReason" :loading="savingReason"
+                  >Save</UButton
+                >
+                <UButton variant="outline" @click="cancelEditingReason"
+                  >Cancel</UButton
+                >
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -33,7 +114,7 @@
           <template #thoughts="{ item }">
             <div
               v-if="userThoughts && userThoughts.length > 0"
-              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4"
+              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"
             >
               <template v-for="thought in userThoughts" :key="thought.id">
                 <TextThoughtCard v-if="thought.content" :thought="thought" />
@@ -80,16 +161,40 @@ import { useDateFormat } from "@vueuse/core";
 import { useAuth } from "~/composables/useAuth";
 import { useThoughts } from "~/composables/useThoughts";
 import type { User, Thought } from "~/types";
-import { useQuery } from "@tanstack/vue-query";
+import { useQuery, useQueryClient } from "@tanstack/vue-query";
 
 const route = useRoute();
 const userId = computed(() => route.params.id as string);
 
 const { fetchUserThoughts, fetchUserFavorites } = useThoughts();
-const { appUser: profileUser } = useAuth();
+const { updateUserProfile } = useAuth();
 const { user } = useAuth();
+const queryClient = useQueryClient();
 
 const error = ref<string | null>(null);
+
+// Film watching reason functionality
+const isEditingReason = ref(false);
+const reasonInput = ref("");
+const savingReason = ref(false);
+const isExpanded = ref(false);
+
+// Fetch profile user data
+const { data: profileUser, isLoading: loadingProfileUser } = useQuery({
+  queryKey: ["profileUser", userId],
+  queryFn: async () => {
+    const { $supabase } = useNuxtApp();
+    const { data, error } = await $supabase
+      .from("users")
+      .select("*")
+      .eq("auth_uid", userId.value)
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+  enabled: !!userId.value,
+});
 
 const { data: userThoughts, isLoading: loadingUserThoughts } = useQuery({
   queryKey: ["userThoughts", userId],
@@ -104,7 +209,11 @@ const { data: favoriteThoughts, isLoading: loadingUserFavorites } = useQuery({
 });
 
 const loading = computed(() => {
-  return loadingUserThoughts.value || loadingUserFavorites.value;
+  return (
+    loadingUserThoughts.value ||
+    loadingUserFavorites.value ||
+    loadingProfileUser.value
+  );
 });
 
 const isCurrentUser = computed(() => {
@@ -129,5 +238,38 @@ const tabItems = [
 const formatDate = (dateString?: string) => {
   if (!dateString) return "N/A";
   return useDateFormat(new Date(dateString), "MMMM D, YYYY").value;
+};
+
+// Film watching reason methods
+const startEditingReason = () => {
+  reasonInput.value = profileUser.value?.film_watching_reason || "";
+  isEditingReason.value = true;
+};
+
+const cancelEditingReason = () => {
+  isEditingReason.value = false;
+  reasonInput.value = "";
+};
+
+const saveReason = async () => {
+  if (!profileUser.value) return;
+
+  savingReason.value = true;
+  try {
+    await updateUserProfile({
+      film_watching_reason: reasonInput.value.trim(),
+    });
+
+    // Invalidate and refetch the profile user data
+    await queryClient.invalidateQueries({
+      queryKey: ["profileUser", userId.value],
+    });
+
+    isEditingReason.value = false;
+  } catch (error) {
+    console.error("Error saving film watching reason:", error);
+  } finally {
+    savingReason.value = false;
+  }
 };
 </script>

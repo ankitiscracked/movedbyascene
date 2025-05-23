@@ -6,6 +6,7 @@ export interface User {
   created_at: string;
   updated_at: string;
   auth_uid: string;
+  film_watching_reason?: string;
 }
 
 export interface Scene {

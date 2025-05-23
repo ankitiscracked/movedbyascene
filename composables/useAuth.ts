@@ -110,6 +110,26 @@ export const useAuth = () => {
     }
   };
 
+  // Update user profile
+  const updateUserProfile = async (updates: Partial<AppUser>) => {
+    if (!user.value) throw new Error("No authenticated user");
+
+    try {
+      const { data, error } = await $supabase
+        .from("users")
+        .update(updates)
+        .eq("auth_uid", user.value.id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error("Error updating user profile:", error);
+      throw error;
+    }
+  };
+
   // Sign out
   const signOut = async () => {
     try {
@@ -129,5 +149,6 @@ export const useAuth = () => {
     signIn,
     signUp,
     signOut,
+    updateUserProfile,
   };
 };
