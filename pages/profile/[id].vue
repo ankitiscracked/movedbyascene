@@ -12,10 +12,11 @@
       <div class="border-1 border-stone-200 rounded-md w-[60%] mx-auto">
         <div class="bg-white dark:bg-gray-800 rounded-lg p-6">
           <div class="flex flex-col items-center text-center mb-6">
-            <UAvatar
-              :src="profileUser?.avatar_url"
+            <ProfilePicture
+              :user-id="userId"
               :alt="profileUser?.full_name"
-              class="w-24 h-24 mb-4"
+              :is-current-user="isCurrentUser"
+              class="mb-4"
             />
             <h2 class="mt-4 text-xl font-bold">{{ profileUser?.full_name }}</h2>
             <p class="text-sm text-gray-500 dark:text-gray-400">

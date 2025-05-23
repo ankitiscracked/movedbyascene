@@ -39,23 +39,6 @@ export const useThoughts = () => {
       // If user is logged in, check which thoughts are favorited
       let processedThoughts = [...data] as Thought[];
 
-      if (user.value) {
-        // Fetch user's favorites
-        const { data: favoritesData } = await $supabase
-          .from("favorites")
-          .select("thought_id")
-          .eq("user_id", user.value.id);
-
-        // Mark thoughts as favorited if they exist in user's favorites
-        if (favoritesData && favoritesData.length > 0) {
-          const favoriteIds = favoritesData.map((fav) => fav.thought_id);
-          processedThoughts = processedThoughts.map((thought) => ({
-            ...thought,
-            is_favorited: favoriteIds.includes(thought.thought_id.toString()),
-          }));
-        }
-      }
-
       thoughts.value = processedThoughts;
       return processedThoughts;
     } catch (err: any) {
@@ -305,23 +288,6 @@ export const useThoughts = () => {
 
       // If the current user is viewing, check which thoughts are favorited
       let processedThoughts = [...data] as Thought[];
-
-      if (user.value) {
-        // Fetch user's favorites
-        const { data: favoritesData } = await $supabase
-          .from("favorites")
-          .select("thought_id")
-          .eq("user_id", user.value.id);
-
-        // Mark thoughts as favorited if they exist in user's favorites
-        if (favoritesData && favoritesData.length > 0) {
-          const favoriteIds = favoritesData.map((fav) => fav.thought_id);
-          processedThoughts = processedThoughts.map((thought) => ({
-            ...thought,
-            is_favorited: favoriteIds.includes(thought.thought_id.toString()),
-          }));
-        }
-      }
 
       return processedThoughts;
     } catch (err: any) {
