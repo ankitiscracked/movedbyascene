@@ -15,6 +15,8 @@ export interface Scene {
   title: string;
   movie_title: string;
   image_url: string;
+  scene_synopsis?: string;
+  scene_explanation?: string;
   created_at: string;
 }
 
