@@ -22,10 +22,11 @@
 
     <!-- Audio Player -->
     <div class="flex-grow">
-      <audio controls class="w-full mb-4">
-        <source :src="thought.audio_url" type="audio/mp3" />
-        Your browser does not support the audio element.
-      </audio>
+      <CustomAudioPlayer
+        :src="thought.audio_url || ''"
+        :duration="thought.audio_duration"
+        class="mb-4"
+      />
 
       <!-- Film Elements -->
       <div
@@ -44,7 +45,7 @@
     </div>
 
     <!-- Card Footer -->
-    <div class="flex items-center justify-between mt-8">
+    <div class="flex items-center justify-between">
       <span class="text-xs text-stone-500 dark:text-gray-400">{{
         formatDate(thought.created_at)
       }}</span>

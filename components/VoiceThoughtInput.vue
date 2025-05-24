@@ -409,10 +409,14 @@ const submitVoiceThought = async () => {
       type: audioBlob.type,
     });
 
+    // Calculate audio duration in seconds from recorded time
+    const audioDurationSeconds = Math.round(recordedTime.value / 1000 * 100) / 100; // Round to 2 decimal places
+
     await addVoiceThought(
       props.currentSceneId,
       audioFile,
-      selectedElements.value
+      selectedElements.value,
+      audioDurationSeconds
     );
 
     // Clear the recording state

@@ -181,7 +181,8 @@ export const useScenes = () => {
   const addVoiceThought = async (
     sceneId: number,
     audioFile: File,
-    filmElements?: string[]
+    filmElements?: string[],
+    audioDuration?: number
   ) => {
     try {
       const {
@@ -210,6 +211,7 @@ export const useScenes = () => {
           voice_thought_filename: fileName,
           user_uid: user.id,
           film_elements: filmElements || [],
+          audio_duration: audioDuration,
         })
         .select()
         .single();

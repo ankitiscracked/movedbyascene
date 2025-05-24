@@ -27,6 +27,7 @@ export interface Thought {
   content: string;
   audio_url?: string;
   voice_thought_filename?: string;
+  audio_duration?: number;
   film_elements?: string[];
   created_at: string;
   updated_at: string;
@@ -37,6 +38,6 @@ export interface Thought {
 export interface Favorite {
   id: string;
   user_id: string;
-  thought_id: id;
+  thought_id: string;
   created_at: string;
 }
