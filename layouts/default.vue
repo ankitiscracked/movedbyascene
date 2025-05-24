@@ -3,23 +3,26 @@
     <div class="flex flex-col min-h-screen">
       <div class="flex-1 h-full">
         <header class="flex flex-col items-center">
-          <div class="flex items-center justify-between py-2 w-[80%] mx-auto">
+          <div
+            class="flex items-center justify-between py-2 w-full px-4 lg:w-[80%] lg:mx-auto lg:px-0"
+          >
             <NuxtLink
               to="/"
-              class="flex items-center mr-8 text-xl font-bold text-stone-800"
+              class="flex items-center text-lg font-bold text-stone-800 lg:mr-8 lg:text-xl"
             >
               <UIcon
                 name="i-ph-film-slate"
-                class="mr-2 text-2xl text-stone-700"
+                class="mr-2 text-xl text-stone-700 lg:text-2xl"
               />
-              Moved By A Scene
+              <span class="hidden sm:inline">Moved By A Scene</span>
+              <span class="sm:hidden">MBAS</span>
             </NuxtLink>
             <div>
               <template v-if="user">
                 <UDropdownMenu :items="userMenuItems">
                   <UButton
                     variant="ghost"
-                    color="gray"
+                    color="neutral"
                     class="flex items-center gap-2 py-2 cursor-pointer"
                   >
                     <UAvatar
@@ -29,7 +32,9 @@
                       :alt="appUser?.full_name || user?.email"
                       size="sm"
                     />
-                    <span>{{ appUser?.full_name || user?.email }}</span>
+                    <span class="hidden sm:inline">{{
+                      appUser?.full_name || user?.email
+                    }}</span>
                     <UIcon name="i-heroicons-chevron-down" />
                   </UButton>
 
@@ -49,22 +54,24 @@
                 <UButton
                   variant="ghost"
                   @click="openAuthModal('login')"
-                  class="text-stone-700 hover:text-stone-900"
+                  class="text-sm text-stone-700 hover:text-stone-900 lg:text-base"
+                  size="sm"
                 >
                   Sign In
                 </UButton>
                 <UButton
-                  color="gray"
+                  color="neutral"
                   @click="openAuthModal('signup')"
-                  class="ml-2 text-white bg-stone-800 hover:bg-stone-700"
+                  class="ml-2 text-sm text-white bg-stone-800 hover:bg-stone-700 lg:text-base"
+                  size="sm"
                 >
                   Sign Up
                 </UButton>
               </template>
             </div>
           </div>
-          <div class="flex items-center">
-            <!-- Main Navigation -->
+          <!-- Desktop Navigation -->
+          <div class="lg:flex lg:items-center">
             <nav class="flex items-center space-x-6">
               <UButton
                 variant="outline"
@@ -114,7 +121,7 @@
       </footer>
     </div>
     <!-- Auth Modal -->
-    <UDrawer v-model:open="showAuthModal" :ui="{ width: 'max-w-md' }">
+    <UDrawer v-model:open="showAuthModal">
       <template #content>
         <AuthForm
           :initial-mode="authModalMode"
@@ -137,10 +144,25 @@ const authModalMode = ref("login");
 const route = useRoute();
 const activeTab = ref("");
 
+// Mobile Navigation State
+const selectedTab = ref("/");
+
+// Navigation Options
+const navigationOptions = [
+  { label: "Scene of the day", value: "/" },
+  { label: "Film Elements", value: "/elements" },
+];
+
+// Navigation Handler
+const handleTabChange = (value: string) => {
+  router.push(value);
+};
+
 // Initialize auth and scenes
 onMounted(async () => {
   // Set initial active tab based on current route
   updateActiveTab();
+  updateSelectedTab();
 });
 
 // Watch for route changes to update active tab
@@ -148,6 +170,7 @@ watch(
   () => route.path,
   () => {
     updateActiveTab();
+    updateSelectedTab();
   }
 );
 
@@ -159,6 +182,15 @@ const updateActiveTab = () => {
     activeTab.value = "/elements";
   } else {
     activeTab.value = route.path;
+  }
+};
+
+// Helper to update mobile selected tab
+const updateSelectedTab = () => {
+  if (route.path.startsWith("/elements")) {
+    selectedTab.value = "/elements";
+  } else {
+    selectedTab.value = "/";
   }
 };
 
