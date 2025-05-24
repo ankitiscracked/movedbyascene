@@ -36,8 +36,25 @@ export const useThoughts = () => {
 
       if (supabaseError) throw supabaseError;
 
-      // If user is logged in, check which thoughts are favorited
-      let processedThoughts = [...data] as Thought[];
+      // Generate signed URLs for voice thoughts
+      const processedThoughts = await Promise.all(
+        data.map(async (thought) => {
+          if (thought.voice_thought_filename) {
+            try {
+              const { data: signedUrlData } = await $supabase.storage
+                .from("voice-thoughts")
+                .createSignedUrl(thought.voice_thought_filename, 3600); // 1 hour expiry
+
+              if (signedUrlData?.signedUrl) {
+                thought.audio_url = signedUrlData.signedUrl;
+              }
+            } catch (urlError) {
+              console.error("Error generating signed URL for audio:", urlError);
+            }
+          }
+          return thought as Thought;
+        })
+      );
 
       thoughts.value = processedThoughts;
       return processedThoughts;
@@ -55,7 +72,8 @@ export const useThoughts = () => {
     sceneId: string,
     content: string,
     filmElements?: string[],
-    audioUrl?: string
+    audioUrl?: string,
+    voiceThoughtFilename?: string
   ) => {
     if (!user.value) {
       error.value = "You must be logged in to add a thought";
@@ -71,6 +89,7 @@ export const useThoughts = () => {
         user_uid: user.value.id,
         content,
         audio_url: audioUrl,
+        voice_thought_filename: voiceThoughtFilename,
         film_elements: filmElements,
       };
 
@@ -99,7 +118,8 @@ export const useThoughts = () => {
     id: string,
     content: string,
     filmElements?: string[],
-    audioUrl?: string
+    audioUrl?: string,
+    voiceThoughtFilename?: string
   ) => {
     if (!user.value) {
       error.value = "You must be logged in to update a thought";
@@ -113,6 +133,7 @@ export const useThoughts = () => {
       const updates = {
         content,
         audio_url: audioUrl,
+        voice_thought_filename: voiceThoughtFilename,
         film_elements: filmElements,
       };
 
@@ -194,7 +215,27 @@ export const useThoughts = () => {
 
       if (supabaseError) throw supabaseError;
 
-      return data;
+      // Generate signed URLs for voice thoughts
+      const processedThoughts = await Promise.all(
+        data.map(async (thought) => {
+          if (thought.voice_thought_filename) {
+            try {
+              const { data: signedUrlData } = await $supabase.storage
+                .from("voice-thoughts")
+                .createSignedUrl(thought.voice_thought_filename, 3600); // 1 hour expiry
+
+              if (signedUrlData?.signedUrl) {
+                thought.audio_url = signedUrlData.signedUrl;
+              }
+            } catch (urlError) {
+              console.error("Error generating signed URL for audio:", urlError);
+            }
+          }
+          return thought;
+        })
+      );
+
+      return processedThoughts;
     } catch (err: any) {
       console.error("Error fetching thoughts by film element:", err);
       error.value = err.message;
@@ -264,7 +305,27 @@ export const useThoughts = () => {
 
     if (supabaseError) throw supabaseError;
 
-    return data as Favorite[];
+    // Generate signed URLs for voice thoughts in favorite thoughts
+    const processedFavorites = await Promise.all(
+      data.map(async (favorite) => {
+        if (favorite.thought?.voice_thought_filename) {
+          try {
+            const { data: signedUrlData } = await $supabase.storage
+              .from("voice-thoughts")
+              .createSignedUrl(favorite.thought.voice_thought_filename, 3600); // 1 hour expiry
+
+            if (signedUrlData?.signedUrl) {
+              favorite.thought.audio_url = signedUrlData.signedUrl;
+            }
+          } catch (urlError) {
+            console.error("Error generating signed URL for audio:", urlError);
+          }
+        }
+        return favorite;
+      })
+    );
+
+    return processedFavorites as Favorite[];
   };
 
   // Fetch thoughts by a specific user
@@ -286,8 +347,25 @@ export const useThoughts = () => {
 
       if (supabaseError) throw supabaseError;
 
-      // If the current user is viewing, check which thoughts are favorited
-      let processedThoughts = [...data] as Thought[];
+      // Generate signed URLs for voice thoughts
+      const processedThoughts = await Promise.all(
+        data.map(async (thought) => {
+          if (thought.voice_thought_filename) {
+            try {
+              const { data: signedUrlData } = await $supabase.storage
+                .from("voice-thoughts")
+                .createSignedUrl(thought.voice_thought_filename, 3600); // 1 hour expiry
+
+              if (signedUrlData?.signedUrl) {
+                thought.audio_url = signedUrlData.signedUrl;
+              }
+            } catch (urlError) {
+              console.error("Error generating signed URL for audio:", urlError);
+            }
+          }
+          return thought as Thought;
+        })
+      );
 
       return processedThoughts;
     } catch (err: any) {

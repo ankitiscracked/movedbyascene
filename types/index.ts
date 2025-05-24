@@ -24,6 +24,7 @@ export interface Thought {
   user_uid: string;
   content: string;
   audio_url?: string;
+  voice_thought_filename?: string;
   film_elements?: string[];
   created_at: string;
   updated_at: string;

@@ -73,7 +73,27 @@ export const useScenes = () => {
         data.image_url = signedUrlData.signedUrl;
       }
 
-      return { currentScene: data, thoughts: data?.thoughts || [] };
+      // Generate signed URLs for voice thoughts
+      const processedThoughts = await Promise.all(
+        (data?.thoughts || []).map(async (thought: any) => {
+          if (thought.voice_thought_filename) {
+            try {
+              const { data: audioSignedUrlData } = await $supabase.storage
+                .from("voice-thoughts")
+                .createSignedUrl(thought.voice_thought_filename, 3600); // 1 hour expiry
+
+              if (audioSignedUrlData?.signedUrl) {
+                thought.audio_url = audioSignedUrlData.signedUrl;
+              }
+            } catch (urlError) {
+              console.error("Error generating signed URL for audio:", urlError);
+            }
+          }
+          return thought;
+        })
+      );
+
+      return { currentScene: data, thoughts: processedThoughts };
     } catch (error) {
       console.error("Error fetching scene:", error);
       // Return null scene on any error to show empty state
@@ -96,7 +116,28 @@ export const useScenes = () => {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      thoughts.value = data;
+
+      // Generate signed URLs for voice thoughts
+      const processedThoughts = await Promise.all(
+        data.map(async (thought) => {
+          if (thought.voice_thought_filename) {
+            try {
+              const { data: signedUrlData } = await $supabase.storage
+                .from("voice-thoughts")
+                .createSignedUrl(thought.voice_thought_filename, 3600); // 1 hour expiry
+
+              if (signedUrlData?.signedUrl) {
+                thought.audio_url = signedUrlData.signedUrl;
+              }
+            } catch (urlError) {
+              console.error("Error generating signed URL for audio:", urlError);
+            }
+          }
+          return thought;
+        })
+      );
+
+      thoughts.value = processedThoughts;
     } catch (error) {
       console.error("Error fetching thoughts:", error);
     }
@@ -161,17 +202,12 @@ export const useScenes = () => {
 
       if (uploadError) throw uploadError;
 
-      // Get public URL
-      const {
-        data: { publicUrl },
-      } = $supabase.storage.from(bucketName).getPublicUrl(fileName);
-
-      // Add thought with audio URL
+      // Add thought with file path stored in voice_thought_filename
       const { data, error } = await $supabase
         .from("thoughts")
         .insert({
           scene_id: sceneId,
-          audio_url: publicUrl,
+          voice_thought_filename: fileName,
           user_uid: user.id,
           film_elements: filmElements || [],
         })
