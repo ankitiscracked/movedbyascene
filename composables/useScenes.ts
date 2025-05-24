@@ -30,8 +30,20 @@ export const useScenes = () => {
   // Fetch scene by date
   const fetchSceneByDate = async (
     date: string
-  ): Promise<{ currentScene: Scene; thoughts: Thought[] }> => {
+  ): Promise<{ currentScene: Scene | null; thoughts: Thought[] }> => {
     try {
+      // First check if scene image exists in bucket
+      const imageFileName = `${date}.jpg`; // Assuming jpg format, adjust if needed
+      const { data: fileExists, error: fileError } = await $supabase.storage
+        .from("scenes")
+        .list("", { search: imageFileName });
+
+      // If no image found for this date, return null scene to trigger empty state
+      if (fileError || !fileExists || fileExists.length === 0) {
+        console.log(`No scene image found for date: ${date}`);
+        return { currentScene: null, thoughts: [] };
+      }
+
       const { data, error } = await $supabase
         .from("scenes")
         .select(
@@ -46,13 +58,26 @@ export const useScenes = () => {
         .single();
 
       if (error) {
-        throw error;
+        // If no database record found, still return null to show empty state
+        console.log(`No scene data found in database for date: ${date}`);
+        return { currentScene: null, thoughts: [] };
+      }
+
+      // Generate signed URL for scene image
+      const { data: signedUrlData } = await $supabase.storage
+        .from("scenes")
+        .createSignedUrl(imageFileName, 3600); // 1 hour expiry
+
+      // Update the scene data with the signed URL
+      if (signedUrlData?.signedUrl) {
+        data.image_url = signedUrlData.signedUrl;
       }
 
       return { currentScene: data, thoughts: data?.thoughts || [] };
     } catch (error) {
       console.error("Error fetching scene:", error);
-      throw error;
+      // Return null scene on any error to show empty state
+      return { currentScene: null, thoughts: [] };
     }
   };
 

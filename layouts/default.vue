@@ -6,11 +6,11 @@
           <div class="flex items-center justify-between py-2 w-[80%] mx-auto">
             <NuxtLink
               to="/"
-              class="flex items-center text-xl font-bold text-stone-800 mr-8"
+              class="flex items-center mr-8 text-xl font-bold text-stone-800"
             >
               <UIcon
                 name="i-ph-film-slate"
-                class="text-2xl text-stone-700 mr-2"
+                class="mr-2 text-2xl text-stone-700"
               />
               Moved By A Scene
             </NuxtLink>
@@ -56,7 +56,7 @@
                 <UButton
                   color="gray"
                   @click="openAuthModal('signup')"
-                  class="bg-stone-800 text-white hover:bg-stone-700 ml-2"
+                  class="ml-2 text-white bg-stone-800 hover:bg-stone-700"
                 >
                   Sign Up
                 </UButton>
@@ -68,7 +68,7 @@
             <nav class="flex items-center space-x-6">
               <UButton
                 variant="outline"
-                class="text-stone-500 hover:text-stone-900 border-none"
+                class="border-none text-stone-500 hover:text-stone-900"
                 :class="{
                   'font-bold bg-stone-100 text-stone-700': activeTab === '/',
                 }"
@@ -78,7 +78,7 @@
               </UButton>
               <UButton
                 variant="outline"
-                class="text-stone-500 hover:text-stone-900 border-none"
+                class="border-none text-stone-500 hover:text-stone-900"
                 :class="{
                   'font-bold bg-stone-100 text-stone-700':
                     activeTab === '/elements',
@@ -94,10 +94,10 @@
         <slot />
       </div>
       <footer
-        class="flex items-center justify-center mb-4 mt-auto gap-3 place-items-end"
+        class="flex items-center justify-center gap-3 mt-auto mb-4 place-items-end"
       >
         <span class="flex items-center text-xs">
-          Made with <UIcon name="i-ph-heart" class="mx-1" /> by
+          Hand knitted with <UIcon name="i-ph-heart" class="mx-1" /> by
           <a
             href="https://twitter.com/ankitiscracked"
             target="_blank"
@@ -108,7 +108,7 @@
         <span> • </span>
         <NuxtLink
           to="/about"
-          class="text-stone-500 text-sm hover:text-stone-700 hover:font-normal"
+          class="text-sm text-stone-500 hover:text-stone-700 hover:font-normal"
           >About</NuxtLink
         >
       </footer>

@@ -1,7 +1,7 @@
 <template>
   <UCard class="flex flex-col">
     <!-- Card Header -->
-    <div class="flex justify-between items-center mb-4">
+    <div class="flex items-center justify-between mb-4">
       <div class="flex items-center">
         <NuxtLink
           :to="`/profile/${thought.user_uid}`"
@@ -44,41 +44,11 @@
     </div>
 
     <!-- Card Footer -->
-    <div class="mt-8 flex justify-between items-center">
+    <div class="flex items-center justify-between mt-8">
       <span class="text-xs text-stone-500 dark:text-gray-400">{{
         formatDate(thought.created_at)
       }}</span>
-      <div class="flex items-center">
-        <UButton
-          variant="ghost"
-          size="xs"
-          v-if="user && !isCurrentUser"
-          @click="onFavoriteClick"
-          class="text-gray-500 hover:text-pink-500 focus:outline-none transition-colors"
-          :class="{ 'text-pink-500 ': favoritedByUser }"
-          :title="
-            favoritedByUser ? 'Remove from favorites' : 'Add to favorites'
-          "
-        >
-          <UIcon
-            :name="favoritedByUser ? 'i-ph-heart-fill' : 'i-ph-heart'"
-            class="w-5 h-5"
-          />
-        </UButton>
-
-        <UDropdownMenu
-          v-if="isCurrentUser"
-          :items="menuItems"
-          :popper="{ placement: 'bottom-end' }"
-        >
-          <UButton
-            color="gray"
-            variant="ghost"
-            icon="i-heroicons-ellipsis-horizontal-20-solid"
-            class="ml-2"
-          />
-        </UDropdownMenu>
-      </div>
+      <ThoughtFavoriteButton :thought="thought" />
     </div>
   </UCard>
 </template>
@@ -105,12 +75,6 @@ const toast = useToast();
 
 const isCurrentUser = computed(() => {
   return user.value?.id === props.thought.user_uid;
-});
-
-const favoritedByUser = computed(() => {
-  return userFavorites.value!.some(
-    (favorite) => favorite.thought_id === props.thought.thought_id
-  );
 });
 
 const menuItems = computed(() => {

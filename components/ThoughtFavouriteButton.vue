@@ -4,7 +4,7 @@
     size="xs"
     v-if="user && !isCurrentUser"
     @click="onFavoriteClick"
-    class="text-gray-500 hover:text-pink-500 focus:outline-none transition-colors hover:rounded-full"
+    class="text-gray-500 transition-colors hover:text-pink-500 focus:outline-none hover:rounded-full"
     :class="{ 'text-pink-500': favoritedByUser }"
     :title="favoritedByUser ? 'Remove from favorites' : 'Add to favorites'"
   >
@@ -22,13 +22,15 @@ const props = defineProps<{
   thought: Thought;
 }>();
 const toast = useToast();
+const { user } = useAuth();
+const { toggleFavoriteThought, userFavorites } = useThoughts();
 
 const isCurrentUser = computed(() => {
   return user.value && user.value?.id === props.thought.user_uid;
 });
 
 const favoritedByUser = computed(() => {
-  return userFavorites.value!.some(
+  return userFavorites.value?.some(
     (favorite) => favorite.thought_id === props.thought.thought_id
   );
 });
@@ -42,7 +44,4 @@ const onFavoriteClick = async () => {
     toast.add({ title: "Error toggling favorite" });
   }
 };
-
-const { user } = useAuth();
-const { toggleFavoriteThought, userFavorites } = useThoughts();
 </script>
