@@ -1,9 +1,32 @@
 <template>
-  <div class="flex flex-col w-[80%] mx-auto">
-    <main class="flex flex-col mt-8">
+  <div class="flex flex-col w-[90%] lg:w-[80%] mx-auto">
+    <main class="flex flex-col mt-6 lg:mt-8">
       <!-- Element Tabs -->
-      <div class="mb-8">
-        <UTabs v-model="selectedElement" :items="filmElementTabs" />
+      <div class="mb-6 lg:mb-8">
+        <!-- Desktop: Traditional tabs -->
+        <div class="hidden md:block">
+          <UTabs v-model="selectedElement" :items="filmElementTabs" />
+        </div>
+
+        <!-- Mobile: Pills layout -->
+        <div class="flex flex-wrap gap-2.5 md:hidden">
+          <button
+            v-for="element in filmElementTabs"
+            :key="element.value"
+            @click="selectedElement = element.value"
+            :class="[
+              'px-2.5 py-1.5 rounded-full text-xs font-medium transition-colors',
+              selectedElement === element.value
+                ? [
+                    getElementBgClass(element.value),
+                    getElementFgClass(element.value),
+                  ]
+                : 'bg-stone-100 text-stone-700 hover:bg-stone-200',
+            ]"
+          >
+            {{ element.label }}
+          </button>
+        </div>
       </div>
 
       <!-- Loading State -->
@@ -16,24 +39,24 @@
         v-else-if="!thoughts"
         class="flex flex-col items-center justify-center h-64"
       >
-        <p class="text-stone-600 mb-2">No thoughts found for this element.</p>
+        <p class="mb-2 text-stone-600">No thoughts found for this element.</p>
         <UButton to="/" variant="ghost">Back to Home</UButton>
       </div>
 
       <!-- Thoughts Grid -->
-      <div v-else class="grid 2xl:grid-cols-4 xl:grid-cols-3 gap-6 mb-16">
+      <div v-else class="grid gap-6 mb-16 2xl:grid-cols-4 xl:grid-cols-3">
         <UCard v-for="thought in thoughts" :key="thought.id" class="h-full">
           <div class="flex items-center gap-2">
             <NuxtLink
               :to="`/profile/${thought.user.auth_uid}`"
-              class="flex flex-1 items-center gap-2"
+              class="flex items-center flex-1 gap-2"
             >
               <UAvatar
                 :src="thought.user.avatar_url"
                 :alt="thought.user.full_name"
               />
 
-              <p class="font-medium text-sm 2xl:text-base">
+              <p class="text-sm font-medium 2xl:text-base">
                 {{ thought.user.full_name }}
               </p>
             </NuxtLink>
@@ -46,7 +69,7 @@
           <div class="mt-4">
             <!-- Text Thought -->
             <div v-if="thought.content">
-              <p class="text-stone-700 font-medium text-sm 2xl:text-base">
+              <p class="text-sm font-medium text-stone-700 2xl:text-base">
                 {{ thought.content }}
               </p>
             </div>
@@ -60,7 +83,7 @@
             </div>
 
             <!-- Film Elements -->
-            <div class="mt-3 flex flex-wrap gap-1">
+            <div class="flex flex-wrap gap-1 mt-3">
               <span
                 v-for="element in thought.film_elements"
                 :key="element"
@@ -75,10 +98,10 @@
             </div>
           </div>
 
-          <div class="flex justify-between items-center mt-6">
+          <div class="flex items-center justify-between mt-6">
             <NuxtLink :to="`/scenes/${thought.scene.date_featured}`">
               <div class="flex items-center gap-2">
-                <UIcon name="i-ph-film-slate" class="text-stone-500 text-sm" />
+                <UIcon name="i-ph-film-slate" class="text-sm text-stone-500" />
                 <div class="flex flex-col">
                   <p class="text-sm font-medium">{{ thought.scene.title }}</p>
                   <p class="text-xs text-stone-500">
