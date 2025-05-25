@@ -1,17 +1,19 @@
 <template>
-  <div class="w-full px-4 py-8">
+  <div class="w-full px-4 py-4 sm:px-4 sm:py-8">
     <div v-if="loading" class="flex justify-center items-center min-h-[50vh]">
-      <UIcon name="uil:spinner" class="animate-spin w-8 h-8" />
+      <UIcon name="uil:spinner" class="w-8 h-8 animate-spin" />
     </div>
 
     <div v-else-if="error" class="text-center text-red-500">
       {{ error }}
     </div>
 
-    <div v-else class="flex flex-col gap-8 mx-auto">
-      <div class="border-1 border-stone-200 rounded-md w-[60%] mx-auto">
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6">
-          <div class="flex flex-col items-center text-center mb-6">
+    <div v-else class="flex flex-col gap-4 mx-auto sm:gap-8">
+      <div
+        class="w-full max-w-2xl mx-auto rounded-md border-1 border-stone-200"
+      >
+        <div class="p-4 bg-white rounded-lg dark:bg-gray-800 sm:p-6">
+          <div class="flex flex-col items-center mb-6 text-center">
             <ProfilePicture
               :user-id="userId"
               :alt="profileUser?.full_name"
@@ -32,10 +34,10 @@
                 <!-- Header with edit button -->
                 <div
                   @click="startEditingReason"
-                  class="py-2 px-4 mx-auto cursor-pointer hover:bg-stone-100 transition-colors rounded-full flex items-center justify-center gap-3 max-w-max"
+                  class="flex items-center justify-center gap-3 px-4 py-2 mx-auto transition-colors rounded-full cursor-pointer hover:bg-stone-100 max-w-max"
                 >
                   <span
-                    class="text-gray-700 dark:text-gray-300 select-none font-medium"
+                    class="font-medium text-gray-700 select-none dark:text-gray-300"
                   >
                     Why do you watch films?
                   </span>
@@ -61,7 +63,7 @@
                   <!-- Expand/Collapse button if text is long -->
                   <div
                     v-if="profileUser.film_watching_reason.length > 100"
-                    class="px-4 pb-2 flex justify-center items-center gap-2 w-full"
+                    class="flex items-center justify-center w-full gap-2 px-4 pb-2"
                   >
                     <UButton
                       v-if="!isExpanded"
@@ -94,7 +96,7 @@
                 autofocus
                 class="w-full"
               />
-              <div class="flex gap-2 justify-center">
+              <div class="flex justify-center gap-2">
                 <UButton @click="saveReason" :loading="savingReason"
                   >Save</UButton
                 >
@@ -108,14 +110,14 @@
       </div>
 
       <!-- Content Area -->
-      <div class="w-[80%] mx-auto">
+      <div class="w-full max-w-6xl mx-auto">
         <!-- Tabs using Nuxt UI UTab -->
         <UTabs :items="tabItems" variant="link" :ui="{ trigger: 'grow' }">
           <!-- Tab Content -->
           <template #thoughts="{ item }">
             <div
               v-if="userThoughts && userThoughts.length > 0"
-              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"
+              class="grid grid-cols-1 gap-4 mt-4 sm:grid-cols-2 lg:grid-cols-3"
             >
               <template v-for="thought in userThoughts" :key="thought.id">
                 <TextThoughtCard v-if="thought.content" :thought="thought" />
@@ -125,7 +127,7 @@
                 />
               </template>
             </div>
-            <div v-else class="text-center py-12 text-gray-500">
+            <div v-else class="py-12 text-center text-gray-500">
               {{ isCurrentUser ? "You haven't" : "This user hasn't" }} shared
               any thoughts yet.
             </div>
@@ -135,7 +137,7 @@
           <template #favorites="{ item }">
             <div
               v-if="favoriteThoughts && favoriteThoughts.length > 0"
-              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4"
+              class="grid grid-cols-1 gap-4 mt-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             >
               <template v-for="thought in favoriteThoughts" :key="thought.id">
                 <TextThoughtCard v-if="thought.content" :thought="thought" />
@@ -145,7 +147,7 @@
                 />
               </template>
             </div>
-            <div v-else class="text-center py-12 text-gray-500">
+            <div v-else class="py-12 text-center text-gray-500">
               No favorite thoughts yet.
             </div>
           </template>
