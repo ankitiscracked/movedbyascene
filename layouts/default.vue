@@ -118,6 +118,13 @@
           class="text-sm text-stone-500 hover:text-stone-700 hover:font-normal"
           >About</NuxtLink
         >
+        <span> • </span>
+        <button
+          @click="openFeatureRequestModal"
+          class="text-sm text-stone-500 hover:text-stone-700 hover:font-normal"
+        >
+          Request Feature
+        </button>
       </footer>
     </div>
     <!-- Auth Modal -->
@@ -126,6 +133,16 @@
         <AuthForm
           :initial-mode="authModalMode"
           :onAuthSuccess="onAuthSuccess"
+        />
+      </template>
+    </UDrawer>
+
+    <!-- Feature Request Modal -->
+    <UDrawer v-model:open="showFeatureRequestModal">
+      <template #content>
+        <FeatureRequestForm
+          @close="closeFeatureRequestModal"
+          @success="onFeatureRequestSuccess"
         />
       </template>
     </UDrawer>
@@ -139,6 +156,9 @@ const router = useRouter();
 // Auth modal state
 const showAuthModal = ref(false);
 const authModalMode = ref("login");
+
+// Feature request modal state
+const showFeatureRequestModal = ref(false);
 
 // Active tab tracking
 const route = useRoute();
@@ -202,6 +222,23 @@ const openAuthModal = (mode: "login" | "signup") => {
 
 const onAuthSuccess = () => {
   showAuthModal.value = false;
+};
+
+// Feature request modal controls
+const openFeatureRequestModal = () => {
+  if (!user.value) {
+    openAuthModal('login');
+    return;
+  }
+  showFeatureRequestModal.value = true;
+};
+
+const closeFeatureRequestModal = () => {
+  showFeatureRequestModal.value = false;
+};
+
+const onFeatureRequestSuccess = () => {
+  showFeatureRequestModal.value = false;
 };
 
 // Navigation function for tab buttons

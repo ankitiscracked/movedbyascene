@@ -41,3 +41,11 @@ export interface Favorite {
   thought_id: string;
   created_at: string;
 }
+
+export interface FeatureRequest {
+  id: string;
+  user_uid: string;
+  request_text: string;
+  created_at: string;
+  updated_at: string;
+}
