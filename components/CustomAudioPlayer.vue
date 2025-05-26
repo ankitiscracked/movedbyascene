@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 rounded-lg">
+  <div class="rounded-lg">
     <!-- Hidden audio element for playback control -->
     <audio
       ref="audioRef"
@@ -11,12 +11,14 @@
       @ended="onEnded"
       @play="onPlay"
       @pause="onPause"
+      crossorigin=""
+      playsinline
     />
 
     <!-- Idle State: Only play button and duration -->
     <div
       v-if="!hasStartedPlaying"
-      class="flex items-center justify-between gap-4"
+      class="flex items-center justify-between gap-4 mb-4"
     >
       <button
         @click="togglePlayPause"
@@ -35,9 +37,9 @@
     </div>
 
     <!-- Playing/Paused State: Full controls -->
-    <div v-else>
+    <div v-else class="p-4">
       <!-- Progress Bar -->
-      <div class="mb-4">
+      <div class="mb-2">
         <div
           class="relative w-full h-1.5 bg-stone-200 dark:bg-gray-600 rounded-full cursor-pointer"
           @click="onProgressClick"

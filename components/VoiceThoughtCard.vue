@@ -22,10 +22,23 @@
 
     <!-- Audio Player -->
     <div class="flex-grow">
+      <!-- Loading State -->
+      <div
+        v-if="isLoadingAudio"
+        class="flex items-center justify-center p-4 mb-4 rounded-lg bg-gray-50"
+      >
+        <UIcon
+          name="i-heroicons-arrow-path"
+          class="mr-2 text-lg animate-spin text-stone-500"
+        />
+        <span class="text-sm text-stone-600">Loading audio...</span>
+      </div>
+
+      <!-- Audio Player -->
       <CustomAudioPlayer
-        :src="thought.audio_url || ''"
+        v-else
+        :src="signedAudioUrl || ''"
         :duration="thought.audio_duration"
-        class="mb-4"
       />
 
       <!-- Film Elements -->
@@ -49,48 +62,42 @@
       <span class="text-xs text-stone-500 dark:text-gray-400">{{
         formatDate(thought.created_at)
       }}</span>
-      <ThoughtFavoriteButton :thought="thought" />
+      <ThoughtFavouriteButton :thought="thought" />
     </div>
   </UCard>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { useQuery } from "@tanstack/vue-query";
 import type { Thought } from "~/types";
-import { useThoughts } from "~/composables/useThoughts";
-import { useAuth } from "~/composables/useAuth";
 import { FILM_ELEMENTS } from "~/utils/constants";
 
 const props = defineProps<{
   thought: Thought;
 }>();
 
-const emit = defineEmits<{
-  (e: "delete"): void;
-  (e: "favorite", thoughtId: string): void;
-}>();
+const { $supabase } = useNuxtApp();
+const expirySeconds = 1000 * 60 * 60 * 12; // 12 hours
 
-const { user } = useAuth();
-const { toggleFavoriteThought, userFavorites } = useThoughts();
-const toast = useToast();
-
-const isCurrentUser = computed(() => {
-  return user.value?.id === props.thought.user_uid;
+const { data: signedAudioUrl, isLoading: isLoadingAudio } = useQuery({
+  queryKey: ["audioSignedUrl", props.thought.voice_thought_filename],
+  queryFn: async () => await generateAudioUrl(),
+  enabled: !!props.thought.voice_thought_filename,
+  staleTime: expirySeconds, // 12 hours
 });
 
-const menuItems = computed(() => {
-  const items = [];
+const generateAudioUrl = async () => {
+  try {
+    const { data: audioSignedUrlData } = await $supabase.storage
+      .from("voice-thoughts")
+      .createSignedUrl(props.thought.voice_thought_filename!, expirySeconds); // 1 hour expiry
 
-  if (isCurrentUser.value) {
-    items.push({
-      label: "Delete",
-      icon: "i-heroicons-trash",
-      click: () => emit("delete"),
-    });
+    return audioSignedUrlData?.signedUrl;
+  } catch (error) {
+    console.error("Error generating signed URL for audio:", error);
+    throw error;
   }
-
-  return items;
-});
+};
 
 const formatDate = (dateString: string) => {
   if (!dateString) return "";
@@ -116,16 +123,6 @@ const formatDate = (dateString: string) => {
       " at " +
       date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     );
-  }
-};
-
-const onFavoriteClick = async () => {
-  try {
-    const thoughtId = props.thought.thought_id.toString();
-    await toggleFavoriteThought(thoughtId);
-  } catch (error) {
-    console.error("Error toggling favorite:", error);
-    toast.add({ title: "Error toggling favorite" });
   }
 };
 
