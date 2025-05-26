@@ -2,7 +2,7 @@
   <UDrawer v-model:open="showTextInput" overlay :ui="{ width: 'max-w-2xl' }">
     <template #content>
       <div
-        class="flex flex-col items-start gap-4 p-6 mx-auto bg-white rounded-lg xl:w-1/3 2xl:w-2/5"
+        class="flex flex-col items-start gap-4 p-6 mx-auto bg-white dark:bg-stone-900 rounded-lg xl:w-1/3 2xl:w-2/5"
       >
         <h3 class="text-lg font-semibold">Add Your Thoughts</h3>
         <UTextarea
@@ -15,7 +15,7 @@
           :ui="{ base: 'focus-visible:outline-none' }"
         />
         <div class="w-full">
-          <p class="mb-2 text-sm text-stone-600">
+          <p class="mb-2 text-sm text-stone-600 dark:text-stone-400">
             Film Elements (choose up to 2)
           </p>
           <div class="flex flex-wrap gap-2">
@@ -26,10 +26,10 @@
               :class="[
                 selectedElements.includes(element.value)
                   ? element.bgClass
-                  : 'bg-gray-100',
+                  : 'bg-gray-100 dark:bg-stone-800',
                 selectedElements.includes(element.value)
                   ? element.fgClass
-                  : 'text-gray-800',
+                  : 'text-gray-800 dark:text-stone-100',
               ]"
               @click="toggleElement(element.value)"
             >
@@ -38,7 +38,7 @@
           </div>
           <p
             v-if="selectedElements.length >= 2"
-            class="mt-1 text-xs text-stone-500"
+            class="mt-1 text-xs text-stone-500 dark:text-stone-400"
           >
             Maximum 2 elements selected
           </p>

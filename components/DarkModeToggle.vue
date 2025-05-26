@@ -1,0 +1,36 @@
+<template>
+  <UButton
+    variant="ghost"
+    size="sm"
+    :icon="isDark ? 'i-heroicons-sun' : 'i-heroicons-moon'"
+    class="text-stone-600 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200"
+    @click="toggleDarkMode"
+  />
+</template>
+
+<script setup lang="ts">
+const isDark = ref(false);
+
+// Initialize dark mode state from localStorage
+onMounted(() => {
+  isDark.value = 
+    localStorage.getItem('darkMode') === 'true' || 
+    (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  
+  updateDarkMode();
+});
+
+const toggleDarkMode = () => {
+  isDark.value = !isDark.value;
+  updateDarkMode();
+  localStorage.setItem('darkMode', isDark.value.toString());
+};
+
+const updateDarkMode = () => {
+  if (isDark.value) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+};
+</script>

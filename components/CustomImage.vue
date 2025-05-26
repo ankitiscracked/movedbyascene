@@ -1,13 +1,5 @@
 <template>
-  <div
-    v-if="isLoading"
-    class="flex flex-col items-center justify-center gap-1 aspect-video animate-pulse rounded-xl bg-gray-100/20 backdrop-blur-sm"
-  >
-    <UIcon name="i-ph-film-slate" class="text-6xl text-stone-600 lg:text-6xl" />
-    <span class="text-sm font-semibold text-stone-600"
-      >Lights • Camera • Action</span
-    >
-  </div>
+  <LoadingStateView v-if="isLoading" />
   <div v-else class="relative rounded-xl">
     <img
       :src="imageRef.src"
@@ -35,7 +27,9 @@
   <!-- Scene Info Modal -->
   <UModal v-model:open="showSceneInfoModal" close-icon="i-ph-x">
     <template #content>
-      <div class="p-6 space-y-6 overflow-y-auto text-stone-700">
+      <div
+        class="p-6 space-y-6 overflow-y-auto text-stone-700 dark:text-stone-300"
+      >
         <div v-if="scene?.scene_synopsis">
           <div class="flex items-center justify-between">
             <h4 class="mb-2 font-medium text-md">What is this scene?</h4>

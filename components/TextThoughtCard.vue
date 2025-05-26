@@ -47,7 +47,7 @@
 
     <!-- Card Footer -->
     <div class="flex items-center justify-between">
-      <span class="text-xs text-stone-500">{{
+      <span class="text-xs text-stone-500 dark:text-stone-400">{{
         formatDate(thought.created_at)
       }}</span>
       <ThoughtFavouriteButton :thought="thought" />
@@ -122,7 +122,7 @@
 
         <!-- Modal Footer -->
         <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
-          <span class="text-xs text-stone-500">{{
+          <span class="text-xs text-stone-500 dark:text-stone-400">{{
             formatDate(thought.created_at)
           }}</span>
         </div>

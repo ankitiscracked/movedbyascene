@@ -5,35 +5,33 @@
 
     <!-- Empty State -->
     <template v-if="error">
-      <main class="flex flex-col mt-4">
-        <div class="flex flex-col gap-8 lg:flex-row lg:gap-16">
-          <div class="flex-1">
-            <!-- Empty Scene Display -->
-            <div class="relative w-full mx-auto mb-8 aspect-video lg:max-w-4xl">
-              <div
-                class="absolute inset-0 flex flex-col items-center justify-center p-6 rounded-xl bg-white/10 backdrop-blur-sm"
-              >
-                <UIcon
-                  name="i-ph-film-slash"
-                  class="mb-4 text-4xl text-stone-600 lg:text-6xl"
-                />
-                <h1 class="mb-2 text-xl font-bold text-stone-800 lg:text-2xl">
-                  No Scene Available
-                </h1>
-                <p
-                  class="max-w-md text-sm text-center text-stone-600 lg:text-base"
-                >
-                  There's no scene for this date yet. Check back soon or explore
-                  another date.
-                </p>
-              </div>
-            </div>
+      <div class="flex flex-col gap-8 lg:flex-row lg:gap-16 lg:mt-8">
+        <div class="flex-1">
+          <!-- Empty Scene Display -->
+          <div
+            class="flex flex-col items-center justify-center dark:bg-stone-900 rounded-xl aspect-video bg-white/10 backdrop-blur-sm"
+          >
+            <UIcon
+              name="i-ph-video-camera-slash"
+              class="mb-4 text-4xl text-stone-600 lg:text-6xl dark:text-stone-300"
+            />
+            <h1
+              class="mb-2 text-xl font-bold text-stone-800 lg:text-2xl dark:text-stone-100"
+            >
+              No Scene Available
+            </h1>
+            <p
+              class="max-w-md text-sm text-center text-stone-600 lg:text-base dark:text-stone-300"
+            >
+              There's no scene for this date yet. Check back soon or explore
+              another date.
+            </p>
           </div>
-
-          <!-- Desktop Sidebar -->
-          <SceneDatesNav :scenes="scenes" />
         </div>
-      </main>
+
+        <!-- Desktop Sidebar -->
+        <SceneDatesNav :scenes="scenes" />
+      </div>
     </template>
 
     <!-- Scene Display when available -->

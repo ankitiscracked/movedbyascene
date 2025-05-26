@@ -2,7 +2,7 @@
   <UDrawer v-model:open="showVoiceInput" overlay :ui="{ width: 'max-w-2xl' }">
     <template #content>
       <div
-        class="flex flex-col items-center gap-4 p-6 mx-auto bg-white rounded-lg xl:w-1/3 2xl:w-2/5"
+        class="flex flex-col items-center gap-4 p-6 mx-auto bg-white dark:bg-stone-900 rounded-lg xl:w-1/3 2xl:w-2/5"
       >
         <h3 class="text-lg font-semibold">Record Voice Note</h3>
 
@@ -11,7 +11,7 @@
           <!-- Timer Display -->
           <div
             v-if="recordingState !== 'idle'"
-            class="font-mono text-2xl text-gray-700"
+            class="font-mono text-2xl text-gray-700 dark:text-stone-300"
           >
             {{ formatTime(recordedTime) }} /
             {{ formatTime(MAX_RECORDING_TIME) }}
@@ -24,7 +24,7 @@
               icon="i-heroicons-microphone"
               size="xl"
               @click="startRecording"
-              class="text-pink-600 cursor-pointer bg-pink-50 hover:bg-pink-100"
+              class="text-pink-600 cursor-pointer bg-pink-50 dark:bg-stone-800 hover:bg-pink-100 dark:hover:bg-stone-700"
             >
               Start Recording
             </UButton>
@@ -35,7 +35,7 @@
               size="xl"
               color="orange"
               @click="pauseRecording"
-              class="cursor-pointer bg-stone-100 text-stone-700"
+              class="cursor-pointer bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300"
             >
               Pause recording
             </UButton>
@@ -46,7 +46,7 @@
               size="xl"
               color="green"
               disabled
-              class="text-green-600 cursor-default bg-green-50"
+              class="text-green-600 cursor-default bg-green-50 dark:bg-stone-800"
             >
               Recording Complete
             </UButton>
@@ -57,7 +57,7 @@
               size="xl"
               :disabled="recordedTime >= MAX_RECORDING_TIME"
               @click="resumeRecording"
-              class="cursor-pointer bg-emerald-50 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="cursor-pointer bg-emerald-50 dark:bg-stone-800 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {{
                 recordedTime >= MAX_RECORDING_TIME
@@ -77,7 +77,7 @@
               variant="outline"
               size="md"
               @click="stopRecording"
-              class="text-blue-500 cursor-pointer bg-blue-50"
+              class="text-blue-500 cursor-pointer bg-blue-50 dark:bg-stone-800"
             >
               Done
             </UButton>
@@ -141,7 +141,7 @@
         </div>
 
         <div class="w-full">
-          <p class="mb-2 text-sm text-stone-600">
+          <p class="mb-2 text-sm text-stone-600 dark:text-stone-400">
             Film Elements (choose up to 2)
           </p>
           <div class="flex flex-wrap gap-2">
@@ -152,10 +152,10 @@
               :class="[
                 selectedElements.includes(element.value)
                   ? element.bgClass
-                  : 'bg-gray-100',
+                  : 'bg-gray-100 dark:bg-stone-800',
                 selectedElements.includes(element.value)
                   ? element.fgClass
-                  : 'text-gray-800',
+                  : 'text-gray-800 dark:text-stone-100',
               ]"
               @click="toggleElement(element.value)"
             >
@@ -164,7 +164,7 @@
           </div>
           <p
             v-if="selectedElements.length >= 2"
-            class="mt-1 text-xs text-stone-500"
+            class="mt-1 text-xs text-stone-500 dark:text-stone-400"
           >
             Maximum 2 elements selected
           </p>

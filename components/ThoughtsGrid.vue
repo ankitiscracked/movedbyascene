@@ -1,13 +1,11 @@
 <template>
-  <div
-    class="thoughts-masonry-grid gap-4 mt-6 mb-16 sm:gap-6 lg:mt-8"
-  >
+  <div class="gap-4 mt-6 mb-16 thoughts-masonry-grid sm:gap-6 lg:mt-8">
     <!-- Loading Skeletons -->
     <div
       v-if="isLoading"
       v-for="i in 6"
       :key="`skeleton-${i}`"
-      class="h-48 p-4 rounded-lg bg-stone-100 animate-pulse"
+      class="h-48 p-4 rounded-lg bg-stone-100 dark:bg-stone-800 animate-pulse"
     ></div>
 
     <!-- Actual Thoughts -->

@@ -1,14 +1,6 @@
 <template>
   <!-- Loading State -->
-  <div
-    v-if="isPending"
-    class="flex flex-col items-center justify-center gap-1 aspect-video animate-pulse rounded-xl bg-gray-100/20 backdrop-blur-sm"
-  >
-    <UIcon name="i-ph-film-slate" class="text-6xl text-stone-600 lg:text-6xl" />
-    <span class="text-sm font-semibold text-stone-600"
-      >Lights • Camera • Action</span
-    >
-  </div>
+  <LoadingStateView v-if="isPending" />
 
   <!-- Scene Image -->
   <CustomImage
@@ -20,16 +12,20 @@
   <!-- Error State -->
   <div
     v-else
-    class="flex flex-col items-center justify-center p-6 aspect-video rounded-xl bg-white/10 backdrop-blur-sm"
+    class="flex flex-col items-center justify-center dark:bg-stone-900 aspect-video rounded-xl bg-white/10 backdrop-blur-sm"
   >
     <UIcon
-      name="i-ph-film-slash"
-      class="mb-4 text-4xl text-stone-600 lg:text-6xl"
+      name="i-ph-image-broken"
+      class="mb-4 text-4xl text-stone-600 lg:text-6xl dark:text-stone-300"
     />
-    <h1 class="mb-2 text-xl font-bold text-stone-800 lg:text-2xl">
+    <h1
+      class="mb-2 text-xl font-bold text-stone-800 lg:text-2xl dark:text-stone-100"
+    >
       Scene Image Not Available
     </h1>
-    <p class="max-w-md text-sm text-center text-stone-600 lg:text-base">
+    <p
+      class="max-w-md text-sm text-center text-stone-600 lg:text-base dark:text-stone-300"
+    >
       Unable to load the scene image at this time.
     </p>
   </div>

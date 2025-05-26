@@ -44,7 +44,7 @@
       </div>
 
       <!-- Thoughts Grid -->
-      <div v-else class="grid gap-6 mb-16 2xl:grid-cols-4 xl:grid-cols-3">
+      <div v-else class="grid gap-6 mb-16 2xl:grid-cols-3 xl:grid-cols-2">
         <UCard v-for="thought in thoughts" :key="thought.id" class="h-full">
           <div class="flex items-center gap-2">
             <NuxtLink

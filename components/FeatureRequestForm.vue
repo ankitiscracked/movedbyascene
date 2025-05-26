@@ -1,13 +1,13 @@
 <template>
   <div class="pb-6 max-sm:px-4 xl:mx-auto xl:w-1/3 2xl:2/5">
     <div class="flex items-center justify-between mb-6">
-      <h2 class="text-xl font-semibold text-stone-800">Request a Feature</h2>
+      <h2 class="text-xl font-semibold text-stone-800 dark:text-stone-100">Request a Feature</h2>
       <UButton
         variant="ghost"
         icon="i-ph-x-bold"
         @click="$emit('close')"
         size="xs"
-        class="cursor-pointer text-stone-400 hover:text-stone-600"
+        class="cursor-pointer text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300"
       />
     </div>
 

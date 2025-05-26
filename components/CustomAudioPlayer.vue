@@ -22,7 +22,7 @@
     >
       <button
         @click="togglePlayPause"
-        class="flex items-center px-4 py-2 space-x-2 transition-colors rounded-full cursor-pointer bg-stone-100 dark:bg-gray-700 hover:bg-stone-200 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+        class="flex items-center px-4 py-2 space-x-2 transition-colors rounded-full cursor-pointer bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed"
         :disabled="!src"
       >
         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -31,7 +31,7 @@
         <span class="text-sm font-medium">Play</span>
       </button>
 
-      <span class="text-sm text-stone-600 dark:text-gray-400">
+      <span class="text-sm text-stone-600 dark:text-stone-400">
         {{ formatTime(duration) }}
       </span>
     </div>
@@ -41,15 +41,15 @@
       <!-- Progress Bar -->
       <div class="mb-2">
         <div
-          class="relative w-full h-1.5 bg-stone-200 dark:bg-gray-600 rounded-full cursor-pointer"
+          class="relative w-full h-1.5 bg-stone-200 dark:bg-stone-700 rounded-full cursor-pointer"
           @click="onProgressClick"
         >
           <div
-            class="absolute h-1.5 bg-stone-400 dark:bg-gray-400 rounded-full transition-all duration-100"
+            class="absolute h-1.5 bg-stone-400 dark:bg-stone-400 rounded-full transition-all duration-100"
             :style="{ width: `${progressPercentage}%` }"
           />
           <div
-            class="absolute w-3 h-3 bg-stone-600 dark:bg-gray-300 rounded-full border border-white shadow-sm cursor-pointer transform -translate-y-0.5"
+            class="absolute w-3 h-3 bg-stone-600 dark:bg-stone-300 rounded-full border border-white shadow-sm cursor-pointer transform -translate-y-0.5"
             :style="{ left: `calc(${progressPercentage}% - 6px)` }"
             @mousedown="onSliderMouseDown"
           />
@@ -58,7 +58,7 @@
 
       <!-- Time Display -->
       <div
-        class="flex items-center justify-between mb-3 text-xs text-stone-500 dark:text-gray-400"
+        class="flex items-center justify-between mb-3 text-xs text-stone-500 dark:text-stone-400"
       >
         <span>{{ formatTime(currentTime) }}</span>
         <span>{{ formatTime(duration) }}</span>
@@ -69,7 +69,7 @@
         <!-- Skip Backward 10s -->
         <button
           @click="skipBackward"
-          class="p-2 transition-colors rounded-full cursor-pointer bg-stone-100 dark:bg-gray-700 hover:bg-stone-200 dark:hover:bg-gray-600"
+          class="p-2 transition-colors rounded-full cursor-pointer bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700"
           :disabled="!src"
         >
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -82,7 +82,7 @@
         <!-- Play/Pause Button -->
         <button
           @click="togglePlayPause"
-          class="flex items-center px-4 py-2 space-x-2 transition-colors rounded-full cursor-pointer bg-stone-100 dark:bg-gray-700 hover:bg-stone-200 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="flex items-center px-4 py-2 space-x-2 transition-colors rounded-full cursor-pointer bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed"
           :disabled="!src"
         >
           <svg
@@ -104,7 +104,7 @@
         <!-- Skip Forward 10s -->
         <button
           @click="skipForward"
-          class="p-2 transition-colors rounded-full cursor-pointer bg-stone-100 dark:bg-gray-700 hover:bg-stone-200 dark:hover:bg-gray-600"
+          class="p-2 transition-colors rounded-full cursor-pointer bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700"
           :disabled="!src"
         >
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -121,7 +121,7 @@
           @mouseleave="showSpeedMenu = false"
         >
           <button
-            class="p-2 transition-colors rounded-full cursor-pointer bg-stone-100 dark:bg-gray-700 hover:bg-stone-200 dark:hover:bg-gray-600"
+            class="p-2 transition-colors rounded-full cursor-pointer bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700"
           >
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
               <path
@@ -136,7 +136,7 @@
           <!-- Speed Popover -->
           <div
             v-show="showSpeedMenu"
-            class="absolute z-10 p-2 mb-2 transform -translate-x-1/2 bg-white border rounded-lg shadow-lg cursor-pointer bottom-full left-1/2 dark:bg-gray-800 border-stone-200 dark:border-gray-600 min-w-max"
+            class="absolute z-10 p-2 mb-2 transform -translate-x-1/2 bg-white dark:bg-stone-900 border rounded-lg shadow-lg cursor-pointer bottom-full left-1/2 border-stone-200 dark:border-stone-700 min-w-max"
           >
             <div class="flex space-x-1">
               <button
@@ -146,8 +146,8 @@
                 class="px-3 py-1 text-xs transition-colors rounded-full cursor-pointer"
                 :class="
                   playbackRate === speed
-                    ? 'bg-stone-600 dark:bg-gray-300 text-white dark:text-gray-800'
-                    : 'bg-stone-100 dark:bg-gray-700 text-stone-700 dark:text-gray-300 hover:bg-stone-200 dark:hover:bg-gray-600'
+                    ? 'bg-stone-600 dark:bg-stone-300 text-white dark:text-stone-800'
+                    : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'
                 "
               >
                 {{ speed }}x
