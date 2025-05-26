@@ -1,6 +1,6 @@
 <template>
   <div
-    class="grid gap-4 mt-6 mb-16 sm:gap-6 sm:grid-cols-2 lg:mt-8 lg:grid-cols-3 2xl:grid-cols-4"
+    class="thoughts-masonry-grid gap-4 mt-6 mb-16 sm:gap-6 lg:mt-8"
   >
     <!-- Loading Skeletons -->
     <div
@@ -32,10 +32,10 @@
     <!-- Empty State -->
     <div
       v-else
-      class="col-span-full flex flex-col items-center justify-center py-16 text-center"
+      class="flex flex-col items-center justify-center py-16 text-center col-span-full"
     >
       <div
-        class="w-16 h-16 mb-4 rounded-full bg-stone-200 flex items-center justify-center"
+        class="flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-stone-200"
       >
         <svg
           class="w-8 h-8 text-stone-400"
@@ -69,3 +69,34 @@ defineEmits<{
   (e: "favorite", thoughtId: string): void;
 }>();
 </script>
+
+<style scoped>
+.thoughts-masonry-grid {
+  columns: 1;
+  column-gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .thoughts-masonry-grid {
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .thoughts-masonry-grid {
+    columns: 3;
+  }
+}
+
+.thoughts-masonry-grid > * {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 640px) {
+  .thoughts-masonry-grid > * {
+    margin-bottom: 1.5rem;
+  }
+}
+</style>

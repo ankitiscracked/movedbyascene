@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex flex-col items-start pb-6 bg-white rounded-lg max-sm:px-4 xl:mx-auto xl:w-1/3 2xl:w-2/5"
+    class="flex flex-col items-start pb-6 bg-white rounded-lg max-sm:px-4 xl:mx-auto xl:w-1/4"
   >
     <h3 class="mb-4 text-lg font-semibold text-center">
       {{ isLogin ? "Sign In" : "Sign Up" }}

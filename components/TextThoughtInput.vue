@@ -2,7 +2,7 @@
   <UDrawer v-model:open="showTextInput" overlay :ui="{ width: 'max-w-2xl' }">
     <template #content>
       <div
-        class="flex flex-col gap-4 items-start xl:w-1/3 2xl:w-2/5 p-6 mx-auto bg-white rounded-lg"
+        class="flex flex-col items-start gap-4 p-6 mx-auto bg-white rounded-lg xl:w-1/3 2xl:w-2/5"
       >
         <h3 class="text-lg font-semibold">Add Your Thoughts</h3>
         <UTextarea
@@ -11,11 +11,11 @@
           :rows="8"
           size="xl"
           :highlight="false"
-          class="w-full font-medium text-lg focus-visible:outline-none"
+          class="w-full text-lg font-medium focus-visible:outline-none"
           :ui="{ base: 'focus-visible:outline-none' }"
         />
         <div class="w-full">
-          <p class="text-sm text-stone-600 mb-2">
+          <p class="mb-2 text-sm text-stone-600">
             Film Elements (choose up to 2)
           </p>
           <div class="flex flex-wrap gap-2">
@@ -38,12 +38,12 @@
           </div>
           <p
             v-if="selectedElements.length >= 2"
-            class="text-xs text-stone-500 mt-1"
+            class="mt-1 text-xs text-stone-500"
           >
             Maximum 2 elements selected
           </p>
         </div>
-        <div class="flex justify-end gap-4 w-full">
+        <div class="flex justify-end w-full gap-4">
           <UButton
             class="border-[1.5px]"
             variant="outline"
@@ -51,7 +51,11 @@
           >
             Cancel
           </UButton>
-          <UButton :loading="submitting" @click="submitTextThought">
+          <UButton
+            :loading="submitting"
+            @click="submitTextThought"
+            class="cursor-pointer"
+          >
             Submit
           </UButton>
         </div>
@@ -61,6 +65,7 @@
 </template>
 
 <script setup lang="ts">
+import { useQueryClient } from "@tanstack/vue-query";
 import { FILM_ELEMENTS } from "~/utils/constants";
 
 const props = defineProps<{
@@ -73,6 +78,8 @@ const textInput = ref("");
 const selectedElements = ref<string[]>([]);
 const submitting = ref(false);
 const toast = useToast();
+const queryClient = useQueryClient();
+const route = useRoute();
 
 const toggleElement = (element: string) => {
   if (selectedElements.value.includes(element)) {
@@ -96,6 +103,9 @@ const submitTextThought = async () => {
       textInput.value,
       selectedElements.value
     );
+    queryClient.invalidateQueries({
+      queryKey: ["thoughts", route.params.date],
+    });
     showTextInput.value = false;
     textInput.value = "";
     selectedElements.value = [];
