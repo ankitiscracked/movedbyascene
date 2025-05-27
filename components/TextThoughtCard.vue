@@ -8,9 +8,9 @@
           class="flex items-center"
         >
           <UAvatar
-            :src="thought.user?.avatar_url"
+            :src="profilePictureUrl"
             :alt="thought.user?.full_name || 'User'"
-            size="sm"
+            size="lg"
             class="mr-3"
           />
           <span class="font-medium text-gray-900 dark:text-gray-100">{{
@@ -148,6 +148,7 @@ const emit = defineEmits<{
 }>();
 
 const { user } = useAuth();
+const { profilePictureUrl } = useUserDetails(props.thought.user_uid);
 
 // Modal state
 const isModalOpen = ref(false);

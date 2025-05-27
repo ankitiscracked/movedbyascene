@@ -2,7 +2,7 @@
   <UDrawer v-model:open="showTextInput" overlay :ui="{ width: 'max-w-2xl' }">
     <template #content>
       <div
-        class="flex flex-col items-start gap-4 p-6 mx-auto bg-white dark:bg-stone-900 rounded-lg xl:w-1/3 2xl:w-2/5"
+        class="flex flex-col items-start gap-4 p-6 mx-auto bg-white rounded-lg dark:bg-stone-900 xl:w-1/3 2xl:w-2/5"
       >
         <h3 class="text-lg font-semibold">Add Your Thoughts</h3>
         <UTextarea
@@ -52,11 +52,17 @@
             Cancel
           </UButton>
           <UButton
-            :loading="submitting"
             @click="submitTextThought"
             class="cursor-pointer"
+            :disabled="submitting || !textInput.trim()"
           >
-            Submit
+            <span v-if="submitting" class="flex items-center gap-2">
+              <span
+                class="w-2 h-2 bg-current rounded-full animate-pulse"
+              ></span>
+              Submitting
+            </span>
+            <span v-else>Submit</span>
           </UButton>
         </div>
       </div>

@@ -24,38 +24,23 @@
                   <UButton
                     variant="ghost"
                     color="neutral"
-                    class="flex items-center gap-2 py-2 cursor-pointer"
+                    class="flex items-center gap-2 cursor-pointer"
                   >
                     <UAvatar
-                      :src="
-                        appUser?.avatar_url || user?.user_metadata?.avatar_url
-                      "
+                      :src="profilePictureUrl"
                       :alt="appUser?.full_name || user?.email"
-                      size="sm"
+                      size="md"
                     />
-                    <span class="hidden sm:inline">{{
-                      appUser?.full_name || user?.email
-                    }}</span>
+
                     <UIcon name="i-heroicons-chevron-down" />
                   </UButton>
-
-                  <template #logout>
-                    <UButton
-                      variant="ghost"
-                      class="flex items-center gap-2 py-2 cursor-pointer"
-                      @click="signOut()"
-                    >
-                      <UIcon name="i-heroicons-arrow-right-on-rectangle" />
-                      Sign Out
-                    </UButton>
-                  </template>
                 </UDropdownMenu>
               </template>
               <template v-else>
                 <UButton
                   variant="ghost"
                   @click="openAuthModal('login')"
-                  class="text-sm text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 lg:text-base"
+                  class="text-sm text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 lg:text-md lg:px-4"
                   size="sm"
                 >
                   Sign In
@@ -63,7 +48,7 @@
                 <UButton
                   color="neutral"
                   @click="openAuthModal('signup')"
-                  class="ml-2 text-sm text-white bg-stone-800 dark:bg-stone-700 hover:bg-stone-700 dark:hover:bg-stone-600 lg:text-base"
+                  class="ml-2 text-sm text-white bg-stone-800 dark:bg-stone-700 hover:bg-stone-700 dark:hover:bg-stone-600 lg:text-md lg:px-4"
                   size="sm"
                 >
                   Sign Up
@@ -72,7 +57,7 @@
             </div>
           </div>
           <!-- Desktop Navigation -->
-          <div class="lg:flex lg:items-center">
+          <div class="lg:flex lg:items-center" v-if="$route.path !== '/about'">
             <nav class="flex items-center space-x-6">
               <UButton
                 variant="outline"
@@ -154,7 +139,7 @@
 <script setup lang="ts">
 const { user, appUser, signOut } = useAuth();
 const router = useRouter();
-
+const { profilePictureUrl } = useUserDetails(user.value?.id);
 // Auth modal state
 const showAuthModal = ref(false);
 const authModalMode = ref("login");
@@ -257,17 +242,12 @@ const userMenuItems = computed(() => [
       icon: "i-heroicons-user",
       onSelect: () => router.push(`/profile/${user.value?.id}`),
     },
-    {
-      label: "Settings",
-      icon: "i-heroicons-cog",
-      click: () => router.push("/settings"),
-    },
   ],
   [
     {
       label: "Sign Out",
-      icon: "i-heroicons-arrow-right-on-rectangle",
-      slot: "logout",
+      icon: "i-ph-sign-out",
+      onSelect: () => signOut(),
     },
   ],
 ]);

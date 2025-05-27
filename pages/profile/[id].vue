@@ -1,8 +1,6 @@
 <template>
   <div class="w-full px-4 py-4 sm:px-4 sm:py-8">
-    <div v-if="loading" class="flex justify-center items-center min-h-[50vh]">
-      <UIcon name="uil:spinner" class="w-8 h-8 animate-spin" />
-    </div>
+    <LoadingStateView v-if="loading" />
 
     <div v-else-if="error" class="text-center text-red-500">
       {{ error }}
@@ -117,7 +115,7 @@
           <template #thoughts="{ item }">
             <div
               v-if="userThoughts && userThoughts.length > 0"
-              class="grid grid-cols-1 gap-4 mt-4 sm:grid-cols-2 lg:grid-cols-3"
+              class="mt-4 thoughts-masonry-grid"
             >
               <template v-for="thought in userThoughts" :key="thought.id">
                 <TextThoughtCard v-if="thought.content" :thought="thought" />
@@ -137,13 +135,16 @@
           <template #favorites="{ item }">
             <div
               v-if="favoriteThoughts && favoriteThoughts.length > 0"
-              class="grid grid-cols-1 gap-4 mt-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              class="mt-4 thoughts-masonry-grid"
             >
-              <template v-for="thought in favoriteThoughts" :key="thought.id">
-                <TextThoughtCard v-if="thought.content" :thought="thought" />
+              <template v-for="favorite in favoriteThoughts" :key="favorite.id">
+                <TextThoughtCard
+                  v-if="favorite.thought.content"
+                  :thought="favorite.thought"
+                />
                 <VoiceThoughtCard
-                  v-else-if="thought.audio_url"
-                  :thought="thought"
+                  v-else-if="favorite.thought.audio_url"
+                  :thought="favorite.thought"
                 />
               </template>
             </div>
@@ -276,3 +277,7 @@ const saveReason = async () => {
   }
 };
 </script>
+
+<style scoped>
+@import "~/assets/common.css";
+</style>

@@ -12,19 +12,19 @@ export const useAuth = () => {
   const {
     data: user,
     isPending: loading,
-    refetch,
+    refetch: refetchUser,
   } = useQuery({
     queryKey: ["user"],
     queryFn: async () => {
       const {
         data: { session },
       } = await $supabase.auth.getSession();
-      return session?.user;
+      return session?.user ?? null;
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
-  const { data: appUser } = useQuery({
+  const { data: appUser, refetch: refecthUserProfile } = useQuery({
     queryKey: ["userProfile"],
     queryFn: () => fetchUserProfile(),
     enabled: !!user.value,
@@ -36,7 +36,7 @@ export const useAuth = () => {
     const {
       data: { subscription },
     } = $supabase.auth.onAuthStateChange(async (_event, session) => {
-      refetch();
+      refetchUser();
     });
 
     return () => subscription.unsubscribe();
@@ -65,12 +65,11 @@ export const useAuth = () => {
   // Sign in with email and password
   const signIn = async (email: string, password: string) => {
     try {
-      const { data, error } = await $supabase.auth.signInWithPassword({
+      const { error } = await $supabase.auth.signInWithPassword({
         email,
         password,
       });
       if (error) throw error;
-      return data;
     } catch (error) {
       console.error("Error signing in:", error);
       throw error;
@@ -102,8 +101,6 @@ export const useAuth = () => {
           console.error("Error creating user profile:", profileError);
         }
       }
-
-      return data;
     } catch (error) {
       console.error("Error signing up:", error);
       throw error;
@@ -135,7 +132,7 @@ export const useAuth = () => {
     try {
       const { error } = await $supabase.auth.signOut();
       if (error) throw error;
-      appUser.value = null;
+      refecthUserProfile();
     } catch (error) {
       console.error("Error signing out:", error);
       throw error;

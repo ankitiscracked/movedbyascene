@@ -296,7 +296,7 @@ export const useThoughts = () => {
           *,
           thought:thoughts(
             *,
-            user:users(full_name, avatar_url)
+            user:users(full_name, avatar_url, auth_uid)
           )
         `
       )
@@ -305,27 +305,7 @@ export const useThoughts = () => {
 
     if (supabaseError) throw supabaseError;
 
-    // Generate signed URLs for voice thoughts in favorite thoughts
-    const processedFavorites = await Promise.all(
-      data.map(async (favorite) => {
-        if (favorite.thought?.voice_thought_filename) {
-          try {
-            const { data: signedUrlData } = await $supabase.storage
-              .from("voice-thoughts")
-              .createSignedUrl(favorite.thought.voice_thought_filename, 3600); // 1 hour expiry
-
-            if (signedUrlData?.signedUrl) {
-              favorite.thought.audio_url = signedUrlData.signedUrl;
-            }
-          } catch (urlError) {
-            console.error("Error generating signed URL for audio:", urlError);
-          }
-        }
-        return favorite;
-      })
-    );
-
-    return processedFavorites as Favorite[];
+    return data as Favorite[];
   };
 
   // Fetch thoughts by a specific user

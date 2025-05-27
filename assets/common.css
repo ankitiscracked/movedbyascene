@@ -1,0 +1,28 @@
+.thoughts-masonry-grid {
+  columns: 1;
+  column-gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .thoughts-masonry-grid {
+    columns: 2;
+    column-gap: 1.5rem;
+  }
+}
+
+@media (min-width: 1536px) {
+  .thoughts-masonry-grid {
+    columns: 3;
+  }
+}
+
+.thoughts-masonry-grid > * {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 640px) {
+  .thoughts-masonry-grid > * {
+    margin-bottom: 1.5rem;
+  }
+}

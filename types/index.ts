@@ -32,13 +32,14 @@ export interface Thought {
   created_at: string;
   updated_at: string;
   is_favorited?: boolean;
-  user?: User;
+  user: User;
+  scene: Scene;
 }
 
 export interface Favorite {
   id: string;
-  user_id: string;
-  thought_id: string;
+  thought: Thought;
+  user: Pick<User, "auth_uid" | "full_name" | "avatar_url">;
   created_at: string;
 }
 

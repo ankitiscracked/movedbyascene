@@ -2,7 +2,7 @@
   <UDrawer v-model:open="showVoiceInput" overlay :ui="{ width: 'max-w-2xl' }">
     <template #content>
       <div
-        class="flex flex-col items-center gap-4 p-6 mx-auto bg-white dark:bg-stone-900 rounded-lg xl:w-1/3 2xl:w-2/5"
+        class="flex flex-col items-center gap-4 p-6 mx-auto bg-white rounded-lg dark:bg-stone-900 xl:w-1/3 2xl:w-2/5"
       >
         <h3 class="text-lg font-semibold">Record Voice Note</h3>
 
@@ -171,15 +171,28 @@
         </div>
 
         <div class="flex justify-between w-full gap-2">
-          <UButton variant="ghost" @click="showVoiceInput = false">
+          <UButton
+            variant="outline"
+            @click="showVoiceInput = false"
+            class="border-[1.5px]"
+          >
             Cancel
           </UButton>
           <UButton
-            :disabled="!audioChunks.length || recordingState === 'recording'"
-            :loading="submitting"
+            :disabled="
+              !audioChunks.length ||
+              recordingState === 'recording' ||
+              submitting
+            "
             @click="submitVoiceThought"
           >
-            Submit
+            <span v-if="submitting" class="flex items-center gap-2">
+              <span
+                class="w-2 h-2 bg-current rounded-full animate-pulse"
+              ></span>
+              Submitting
+            </span>
+            <span v-else>Submit</span>
           </UButton>
         </div>
       </div>
@@ -410,7 +423,8 @@ const submitVoiceThought = async () => {
     });
 
     // Calculate audio duration in seconds from recorded time
-    const audioDurationSeconds = Math.round(recordedTime.value / 1000 * 100) / 100; // Round to 2 decimal places
+    const audioDurationSeconds =
+      Math.round((recordedTime.value / 1000) * 100) / 100; // Round to 2 decimal places
 
     await addVoiceThought(
       props.currentSceneId,

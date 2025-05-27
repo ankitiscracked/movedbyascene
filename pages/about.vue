@@ -1,56 +1,80 @@
 <template>
   <main
-    class="flex flex-col gap-8 space-y-12 dark:bg-stone-900 dark:text-gray-300 lg:w-[80%] mx-auto py-8"
+    class="xl:w-[50%] mx-auto flex flex-col gap-8 items-start xl:mt-16 xl:mb-8 max-sm:p-8"
   >
-    <section class="px-8 max-sm:text-start">
-      <p
-        class="font-serif font-[500] text-2xl leading-relaxed text-gray-800 dark:text-gray-300"
-      >
-        Some moments shift everything. A line in a film that rewrites your
-        understanding. A song that makes you feel seen. A conversation that
-        changes the shape of your thoughts. These are the scenes that move us.
+    <section>
+      <p>
+        There are moments in cinema that change you forever. A single scene that
+        stops time or reminds you why you fell in love with movies in the first
+        place.
+      </p>
+      <p class="mt-4">
+        Behind every unforgettable moment lives an entire village of artists:
+        the cinematographer who found that perfect angle, the editor who knew
+        exactly when to cut, the sound designer who made silence speak. These
+        scenes are crafted with intention, built from countless invisible
+        decisions.
       </p>
     </section>
 
-    <section class="px-8 max-sm:text-start">
-      <p
-        class="font-serif font-[500] text-2xl leading-relaxed text-gray-800 dark:text-gray-300"
-      >
-        We built this space for those fragments of meaning that deserve more
-        than a fleeting thought. For the voice note you record at 2 AM because
-        the feeling was too important to lose. For the written reflection that
-        helps you understand what just happened to you. For the simple act of
-        saying "this mattered" and having somewhere to put it.
+    <section>
+      <p>
+        <span class="font-semibold">Moved By A Scene</span>
+        is a sanctuary for the scenes that haunt us—the iconic and the
+        overlooked, the quiet moments that hold entire stories together. This is
+        where we slow down to honor not just what moved us, but how and why it
+        worked.
+      </p>
+      <p class="mt-4">
+        We love platforms like Letterboxd, but we're hungry for something
+        deeper. In an era where 30-second clips masquerade as film criticism,
+        cinema deserves more than hot takes and star ratings. This is about
+        giving credit to the end credits that scroll past while audiences rush
+        toward the exits.
       </p>
     </section>
 
-    <section class="px-8 max-sm:text-start">
-      <p
-        class="font-serif text-2xl font-[500] leading-relaxed text-gray-800 dark:text-gray-300"
-      >
-        Your thoughts don't need to be profound to be worth keeping. Sometimes
-        the smallest observations become the biggest revelations when you look
-        back. Sometimes the scattered pieces of today become the story of
-        tomorrow. Sometimes you just need to remember that you were here,
-        thinking this, feeling this, being this version of yourself.
+    <section>
+      <p>
+        Cinema is under siege by shortened attention spans. Simply buying
+        tickets isn't enough. We need voices that refuse to let filmmaking be
+        reduced to trending clips. Moved By A Scene is our rebellion against
+        forgetting. Against rushing. Against letting the spirit of cinema fade.
       </p>
-    </section>
-
-    <section class="px-8 max-sm:text-start">
-      <p
-        class="font-serif text-2xl leading-relaxed text-gray-800 font-[500] dark:text-gray-300"
-      >
-        Capture the moments that capture you. Honor the thoughts that won't let
-        go.
-      </p>
-      <p
-        class="font-serif text-2xl leading-relaxed text-gray-800 dark:text-gray-300 font-[500]"
-      >
-        Because some scenes are worth remembering. Some thoughts are worth
-        keeping. Some feelings are worth revisiting.
+      <p class="mt-4">
+        Join us in slowing down. In remembering that great scenes aren't
+        accidents—they're love letters written in light and shadow. Because the
+        best scenes don't just move us. They move through us, becoming part of
+        who we are.
       </p>
     </section>
   </main>
 </template>
 
-<style scoped></style>
+<style scoped>
+@media (prefers-color-scheme: dark) {
+  main {
+    background-color: #1c1917;
+    color: #d1d5db;
+  }
+}
+
+section p {
+  font-weight: 400;
+  font-size: var(--text-xl);
+  line-height: 1.5;
+  color: var(--text-stone-900);
+}
+
+@media (max-width: 640px) {
+  section p {
+    font-size: var(--text-md);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  section p {
+    color: #d1d5db;
+  }
+}
+</style>

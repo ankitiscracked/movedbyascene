@@ -8,9 +8,9 @@
           class="flex items-center"
         >
           <UAvatar
-            :src="thought.user?.avatar_url"
+            :src="profilePictureUrl"
             :alt="thought.user?.full_name || 'User'"
-            size="sm"
+            size="lg"
             class="mr-3"
           />
           <span class="font-medium text-gray-900 dark:text-gray-100">{{
@@ -78,6 +78,9 @@ const props = defineProps<{
 
 const { $supabase } = useNuxtApp();
 const expirySeconds = 1000 * 60 * 60 * 12; // 12 hours
+
+const { user } = useAuth();
+const { profilePictureUrl } = useUserDetails(props.thought.user_uid);
 
 const { data: signedAudioUrl, isLoading: isLoadingAudio } = useQuery({
   queryKey: ["audioSignedUrl", props.thought.voice_thought_filename],
