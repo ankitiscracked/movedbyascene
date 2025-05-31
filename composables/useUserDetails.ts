@@ -9,7 +9,12 @@ export const useUserDetails = (userId: string | undefined) => {
       // Create a signed URL for accessing the profile picture
       const { data, error } = await $supabase.storage
         .from("profile-pictures")
-        .createSignedUrl(userId!, 3600); // 1 hour expiry
+        .createSignedUrl(`${userId!}_thumbnail.png`, 3600); // 1 hour expiry
+      
+      if (error) {
+        console.error("Error creating signed URL:", error);
+        return null;
+      }
 
       return data?.signedUrl;
     },

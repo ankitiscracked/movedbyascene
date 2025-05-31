@@ -18,7 +18,7 @@
               :is-current-user="isCurrentUser"
               class="mb-4"
             />
-            <h2 class="mt-4 text-xl font-bold">{{ profileUser?.full_name }}</h2>
+            <h2 class="mt-2 text-xl font-bold">{{ profileUser?.full_name }}</h2>
             <p class="text-sm text-stone-500 dark:text-stone-400">
               Member since {{ formatDate(profileUser?.created_at) }}
             </p>
@@ -92,7 +92,10 @@
                 class="w-full"
               />
               <div class="flex justify-center gap-2">
-                <UButton @click="saveReason" :loading="savingReason" :disabled="savingReason || !reasonInput.trim()"
+                <UButton
+                  @click="saveReason"
+                  :loading="savingReason"
+                  :disabled="savingReason || !reasonInput.trim()"
                   >Save</UButton
                 >
                 <UButton variant="outline" @click="cancelEditingReason"

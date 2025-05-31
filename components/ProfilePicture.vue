@@ -6,8 +6,17 @@
       mode="hover"
       :popper="{ placement: 'top' }"
     >
-      <div @click="handleAvatarClick" class="relative cursor-pointer">
-        <UAvatar :src="profilePictureUrl" :alt="alt" :class="avatarClass" />
+      <div
+        @click="handleAvatarClick"
+        class="relative flex items-center justify-center w-24 h-24 cursor-pointer"
+      >
+        <PulsatingDot v-if="uploading" class="absolute w-6 h-6" />
+        <UAvatar
+          v-else
+          :src="profilePictureUrl"
+          :alt="alt"
+          class="w-full h-full"
+        />
       </div>
 
       <template #content>
@@ -17,7 +26,7 @@
             @click="handleReplace"
             variant="ghost"
             icon="i-ph-camera"
-            class="justify-start w-full"
+            class="justify-start w-full cursor-pointer"
           >
             Replace
           </UButton>
@@ -25,10 +34,10 @@
             size="sm"
             @click="handleDelete"
             variant="ghost"
-            icon="i-ph-trash"
-            class="justify-start w-full"
-            :loading="deleting"
+            class="justify-start w-full cursor-pointer"
           >
+            <PulsatingDot v-if="deleting" />
+            <UIcon v-else name="i-ph-trash" class="w-4 h-4" />
             Delete
           </UButton>
         </div>
@@ -36,8 +45,18 @@
     </UPopover>
 
     <!-- Avatar without popover for users without profile picture or not current user -->
-    <div v-else @click="handleAvatarClick" class="relative cursor-pointer">
-      <UAvatar :src="profilePictureUrl" :alt="alt" :class="avatarClass" />
+    <div
+      v-else
+      @click="handleAvatarClick"
+      class="relative flex items-center justify-center w-24 h-24 cursor-pointer"
+    >
+      <PulsatingDot v-if="uploading" class="absolute w-6 h-6" />
+      <UAvatar
+        v-else
+        :src="profilePictureUrl"
+        :alt="alt"
+        class="w-full h-full"
+      />
 
       <!-- Overlay for upload hint -->
       <div
@@ -101,26 +120,26 @@ const handleDelete = async () => {
 
   deleting.value = true;
   try {
-    const { error } = await $supabase.storage
-      .from("profile-pictures")
-      .remove([props.userId]);
+    const [deleteImageResult, deleteThumbnailResult] = await Promise.all([
+      await $supabase.storage.from("profile-pictures").remove([props.userId]),
 
-    if (error) throw error;
+      await $supabase.storage
+        .from("profile-pictures")
+        .remove([`${props.userId}_thumbnail.png`]),
+    ]);
 
-    // Invalidate the profile picture query
-    await queryClient.invalidateQueries({
-      queryKey: ["profilePicture", props.userId],
-    });
+    if (deleteImageResult.error) throw deleteImageResult.error;
+    if (deleteThumbnailResult.error) throw deleteThumbnailResult.error;
+
+    await refetchProfilePicture();
     toast.add({
       title: "Profile picture deleted",
-      color: "green",
     });
   } catch (error) {
     console.error("Error deleting profile picture:", error);
     toast.add({
       title: "Error deleting profile picture",
       description: "Please try again later",
-      color: "red",
     });
   } finally {
     deleting.value = false;
@@ -163,21 +182,30 @@ const handleFileSelect = async (event: Event) => {
 const uploadProfilePicture = async (file: File) => {
   uploading.value = true;
   try {
-    // Upload to Supabase storage using user ID as filename
-    const { error: uploadError } = await $supabase.storage
-      .from("profile-pictures")
-      .upload(props.userId, file, {
+    // Prepare form data for thumbnail generation
+    const formData = new FormData();
+    formData.append("image", file);
+    formData.append("filename", props.userId);
+
+    // Run both upload and thumbnail generation in parallel
+    const [uploadResult, thumbnailResult] = await Promise.all([
+      // Upload to Supabase storage using user ID as filename
+      $supabase.storage.from("profile-pictures").upload(props.userId, file, {
         cacheControl: "3600",
         upsert: true, // Replace if exists
         contentType: file.type,
-      });
+      }),
 
-    if (uploadError) throw uploadError;
+      // Generate thumbnail via Supabase Edge Function
+      $supabase.functions.invoke("generate-profile-picture-thumbnail", {
+        body: formData,
+      }),
+    ]);
+
+    if (uploadResult.error) throw uploadResult.error;
+    if (thumbnailResult.error) throw thumbnailResult.error;
 
     // Invalidate and refetch the profile picture
-    await queryClient.invalidateQueries({
-      queryKey: ["profilePicture", props.userId],
-    });
     await refetchProfilePicture();
 
     toast.add({
