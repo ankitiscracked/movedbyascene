@@ -4,8 +4,26 @@
       <!-- Element Tabs -->
       <div class="mb-6 lg:mb-8">
         <!-- Desktop: Traditional tabs -->
-        <div class="hidden md:block">
-          <UTabs v-model="selectedElement" :items="filmElementTabs" />
+        <div
+          class="flex-shrink-0 hidden gap-2 p-0.5 overflow-x-auto rounded-full border-stone-100 border-1 bg-stone-50 md:flex scrollbar-hide"
+        >
+          <button
+            v-for="element in FILM_ELEMENTS"
+            :key="element.value"
+            @click="selectedElement = element.value"
+            class="px-4 py-1.5 rounded-full text-sm cursor-pointer font-medium transition-colors flex-1 whitespace-nowrap"
+            :class="[
+              '',
+              selectedElement === element.value
+                ? [
+                    getElementBgClass(element.value),
+                    getElementFgClass(element.value),
+                  ]
+                : 'text-stone-800 hover:bg-stone-200',
+            ]"
+          >
+            {{ element.label }}
+          </button>
         </div>
 
         <!-- Mobile: Pills layout -->
@@ -103,4 +121,12 @@ useHead({
 
 <style scoped>
 @import "~/assets/common.css";
+.scrollbar-hide {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
 </style>
