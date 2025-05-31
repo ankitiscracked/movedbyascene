@@ -4,7 +4,7 @@
     size="xs"
     v-if="user && !isCurrentUser"
     @click="onFavoriteClick"
-    class="text-gray-500 transition-colors hover:text-pink-500 focus:outline-none hover:rounded-full"
+    class="text-gray-500 transition-colors cursor-pointer hover:text-pink-500 focus:outline-none hover:rounded-full"
     :class="{ 'text-pink-500': favoritedByUser }"
     :title="favoritedByUser ? 'Remove from favorites' : 'Add to favorites'"
   >

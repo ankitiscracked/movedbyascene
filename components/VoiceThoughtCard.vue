@@ -25,12 +25,9 @@
       <!-- Loading State -->
       <div
         v-if="isLoadingAudio"
-        class="flex items-center justify-center p-4 mb-4 rounded-lg bg-gray-50"
+        class="flex items-center justify-center gap-2 p-4 mb-4 rounded-lg bg-gray-50"
       >
-        <UIcon
-          name="i-heroicons-arrow-path"
-          class="mr-2 text-lg animate-spin text-stone-500"
-        />
+        <PulsatingDot />
         <span class="text-sm text-stone-600">Loading audio...</span>
       </div>
 
@@ -177,12 +174,12 @@ const menuItems = computed(() => {
     items.push(
       {
         label: "Edit",
-        icon: "i-heroicons-pencil-square",
+        icon: "i-ph-cursor-text",
         click: () => emit("edit"),
       },
       {
         label: "Delete",
-        icon: "i-heroicons-trash",
+        icon: "i-ph-trash-simple",
         click: () => handleDelete(),
       }
     );

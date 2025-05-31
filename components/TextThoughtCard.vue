@@ -169,12 +169,12 @@ const menuItems = computed(() => {
     items.push(
       {
         label: "Edit",
-        icon: "i-heroicons-pencil-square",
+        icon: "i-ph-cursor-text",
         click: () => emit("edit"),
       },
       {
         label: "Delete",
-        icon: "i-heroicons-trash",
+        icon: "i-ph-trash-simple",
         onSelect: () => handleDelete(),
       }
     );

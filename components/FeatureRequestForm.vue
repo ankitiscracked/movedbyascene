@@ -37,7 +37,7 @@
         <UButton
           type="submit"
           :loading="isSubmitting"
-          :disabled="!requestText.trim()"
+          :disabled="isSubmitting || !requestText.trim()"
         >
           Submit Request
         </UButton>

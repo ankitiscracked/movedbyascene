@@ -13,20 +13,19 @@
       <template #content>
         <div class="p-2 space-y-1">
           <UButton
+            size="sm"
             @click="handleReplace"
             variant="ghost"
-            size="sm"
-            icon="i-heroicons-camera"
+            icon="i-ph-camera"
             class="justify-start w-full"
           >
             Replace
           </UButton>
           <UButton
+            size="sm"
             @click="handleDelete"
             variant="ghost"
-            size="sm"
-            icon="i-heroicons-trash"
-            color="red"
+            icon="i-ph-trash"
             class="justify-start w-full"
             :loading="deleting"
           >

@@ -1,18 +1,19 @@
 <template>
   <div
-    class="flex flex-col items-start pb-6 bg-white dark:bg-stone-900 rounded-lg max-sm:px-4 xl:mx-auto xl:w-1/4"
+    class="flex flex-col items-start pb-6 bg-white rounded-lg dark:bg-stone-900 max-sm:px-4 xl:mx-auto xl:w-1/4"
   >
     <h3 class="mb-4 text-lg font-semibold text-center">
       {{ isLogin ? "Sign In" : "Sign Up" }}
     </h3>
 
     <form @submit.prevent="handleAuth" class="w-full space-y-5">
-      <UFormField label="Your full name" v-if="!isLogin">
+      <UFormField label="Your full name" v-if="!isLogin" required>
         <UInput
           v-model="authForm.fullName"
           type="text"
           class="w-full"
-          placeholder="Optional"
+          placeholder="Enter your full name"
+          required
         />
       </UFormField>
       <UFormField label="Email" required>
@@ -35,15 +36,16 @@
         <UButton
           variant="ghost"
           @click="isLogin = !isLogin"
-          class="text-stone-700 dark:text-stone-300"
+          class="cursor-pointer text-stone-700 dark:text-stone-300"
         >
           {{ isLogin ? "Need an account?" : "Already have an account?" }}
         </UButton>
         <UButton
+          :disabled="loading || !authForm.email.trim() || !authForm.password.trim() || (!isLogin && !authForm.fullName.trim())"
           type="submit"
-          :loading="loading"
-          class="text-white bg-stone-800 hover:bg-stone-700 dark:bg-stone-700 dark:hover:bg-stone-600"
+          class="text-white cursor-pointer bg-stone-800 hover:bg-stone-700 dark:bg-stone-700 dark:hover:bg-stone-600"
         >
+          <PulsatingDot v-if="loading" />
           {{ isLogin ? "Sign In" : "Sign Up" }}
         </UButton>
       </div>

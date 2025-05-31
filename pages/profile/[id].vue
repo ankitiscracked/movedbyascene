@@ -10,7 +10,7 @@
       <div
         class="w-full max-w-2xl mx-auto rounded-md border-1 border-stone-200"
       >
-        <div class="p-4 bg-white rounded-lg dark:bg-gray-800 sm:p-6">
+        <div class="p-4 bg-white rounded-lg dark:bg-stone-800 sm:p-6">
           <div class="flex flex-col items-center mb-6 text-center">
             <ProfilePicture
               :user-id="userId"
@@ -19,7 +19,7 @@
               class="mb-4"
             />
             <h2 class="mt-4 text-xl font-bold">{{ profileUser?.full_name }}</h2>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <p class="text-sm text-stone-500 dark:text-stone-400">
               Member since {{ formatDate(profileUser?.created_at) }}
             </p>
           </div>
@@ -35,21 +35,18 @@
                   class="flex items-center justify-center gap-3 px-4 py-2 mx-auto transition-colors rounded-full cursor-pointer hover:bg-stone-100 max-w-max"
                 >
                   <span
-                    class="font-medium text-gray-700 select-none dark:text-gray-300"
+                    class="font-medium select-none text-stone-700 dark:text-stone-300"
                   >
                     Why do you watch films?
                   </span>
-                  <UIcon
-                    name="i-heroicons-pencil-square"
-                    class="w-4 h-4 text-gray-400"
-                  />
+                  <UIcon name="i-ph-pencil" class="w-4 h-4 text-stone-400" />
                 </div>
 
                 <!-- Answer content with fixed height and expansion -->
                 <div v-if="profileUser?.film_watching_reason" class="mt-2">
                   <div
                     :class="[
-                      'px-4 py-2 text-gray-700 dark:text-gray-300 transition-all duration-200',
+                      'px-4 py-2 text-stone-700 dark:text-stone-300 transition-all duration-200',
                       isExpanded ? 'max-h-none' : 'max-h-20 overflow-hidden',
                     ]"
                   >
@@ -95,7 +92,7 @@
                 class="w-full"
               />
               <div class="flex justify-center gap-2">
-                <UButton @click="saveReason" :loading="savingReason"
+                <UButton @click="saveReason" :loading="savingReason" :disabled="savingReason || !reasonInput.trim()"
                   >Save</UButton
                 >
                 <UButton variant="outline" @click="cancelEditingReason"
@@ -108,7 +105,7 @@
       </div>
 
       <!-- Content Area -->
-      <div class="w-full max-w-6xl mx-auto">
+      <div class="w-full xl:w-[80%] mx-auto">
         <!-- Tabs using Nuxt UI UTab -->
         <UTabs :items="tabItems" variant="link" :ui="{ trigger: 'grow' }">
           <!-- Tab Content -->
@@ -125,7 +122,7 @@
                 />
               </template>
             </div>
-            <div v-else class="py-12 text-center text-gray-500">
+            <div v-else class="py-12 text-center text-stone-500">
               {{ isCurrentUser ? "You haven't" : "This user hasn't" }} shared
               any thoughts yet.
             </div>
@@ -148,7 +145,7 @@
                 />
               </template>
             </div>
-            <div v-else class="py-12 text-center text-gray-500">
+            <div v-else class="py-12 text-center text-stone-500">
               No favorite thoughts yet.
             </div>
           </template>
@@ -230,13 +227,13 @@ const tabItems = [
   {
     name: "thoughts",
     label: "Thoughts",
-    icon: "i-heroicons-chat-bubble-bottom",
+    icon: "i-ph-keyboard",
     slot: "thoughts",
   },
   {
     name: "favorites",
     label: "Favorites",
-    icon: "i-heroicons-star",
+    icon: "i-ph-heart",
     slot: "favorites",
   },
 ];

@@ -40,7 +40,7 @@
                 <UButton
                   variant="ghost"
                   @click="openAuthModal('login')"
-                  class="text-sm text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 lg:text-md lg:px-4"
+                  class="text-sm cursor-pointer text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 lg:text-md lg:px-4"
                   size="sm"
                 >
                   Sign In
@@ -48,7 +48,7 @@
                 <UButton
                   color="neutral"
                   @click="openAuthModal('signup')"
-                  class="ml-2 text-sm text-white bg-stone-800 dark:bg-stone-700 hover:bg-stone-700 dark:hover:bg-stone-600 lg:text-md lg:px-4"
+                  class="ml-2 text-sm text-white cursor-pointer bg-stone-800 dark:bg-stone-700 hover:bg-stone-700 dark:hover:bg-stone-600 lg:text-md lg:px-4"
                   size="sm"
                 >
                   Sign Up
@@ -68,6 +68,7 @@
                 }"
                 @click="navigateTo('/')"
               >
+                <UIcon name="i-ph-image" />
                 Scene of the day
               </UButton>
               <UButton
@@ -79,6 +80,7 @@
                 }"
                 @click="navigateTo('/elements')"
               >
+                <UIcon name="i-ph-film-strip" />
                 Film Elements
               </UButton>
             </nav>
@@ -108,7 +110,7 @@
         <span> • </span>
         <button
           @click="openFeatureRequestModal"
-          class="text-sm text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:font-normal"
+          class="text-sm cursor-pointer text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:font-normal"
         >
           Request Feature
         </button>
@@ -228,7 +230,8 @@ const userMenuItems = computed(() => [
   [
     {
       label: "Your Profile",
-      icon: "i-heroicons-user",
+      icon: "i-ph-user",
+      class: "cursor-pointer",
       onSelect: () => router.push(`/profile/${user.value?.id}`),
     },
   ],
@@ -236,6 +239,7 @@ const userMenuItems = computed(() => [
     {
       label: "Sign Out",
       icon: "i-ph-sign-out",
+      class: "cursor-pointer",
       onSelect: async () => await signOut(),
     },
   ],
