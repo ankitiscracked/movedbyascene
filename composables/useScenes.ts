@@ -163,6 +163,37 @@ export const useScenes = () => {
     }
   };
 
+  // Create a new scene (admin only)
+  const createScene = async (sceneData: {
+    date_featured: string;
+    title: string;
+    movie_title: string;
+    scene_synopsis?: string;
+    scene_explanation?: string;
+  }) => {
+    try {
+      const { data, error } = await $supabase
+        .from('scenes')
+        .insert([{
+          date_featured: sceneData.date_featured,
+          title: sceneData.title,
+          movie_title: sceneData.movie_title,
+          scene_synopsis: sceneData.scene_synopsis || null,
+          scene_explanation: sceneData.scene_explanation || null,
+          image_url: `scenes/${sceneData.date_featured}.jpg`,
+          created_at: new Date().toISOString()
+        }])
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error('Error creating scene:', error);
+      throw error;
+    }
+  };
+
   return {
     scenes,
     currentScene,
@@ -171,5 +202,6 @@ export const useScenes = () => {
     fetchSceneByDate,
     addTextThought,
     addVoiceThought,
+    createScene,
   };
 };

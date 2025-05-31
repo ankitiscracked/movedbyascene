@@ -1,42 +1,83 @@
 import type { User } from "@supabase/supabase-js";
 import { useQuery } from "@tanstack/vue-query";
+import { jwtDecode } from "jwt-decode";
 import type { User as AppUser } from "~/types";
+import { useQueryClient } from "@tanstack/vue-query";
+
+const isInitialized = useState<boolean>(() => false);
+let authSubscription: (() => void) | null = null;
 
 export const useAuth = () => {
   const { $supabase } = useNuxtApp();
+  const router = useRouter();
+  const queryClient = useQueryClient();
 
-  onMounted(() => {
-    init();
+  const user = useState<User | null>(() => null);
+
+  onMounted(async () => {
+    if (!isInitialized.value) {
+      isInitialized.value = true;
+      await init();
+    }
   });
 
-  const {
-    data: user,
-    isPending: loading,
-    refetch: refetchUser,
-  } = useQuery({
-    queryKey: ["user"],
-    queryFn: async () => {
+  onUnmounted(() => {
+    authSubscription = null;
+  });
+
+  async function getUser() {
+    try {
       const {
         data: { session },
       } = await $supabase.auth.getSession();
-      return session?.user ?? null;
-    },
-    staleTime: 1000 * 60 * 5, // 5 minutes
-  });
+      user.value = session?.user ?? null;
+    } catch (error) {
+      console.error("Error getting user session:", error);
+      user.value = null;
+    }
+  }
 
-  const { data: appUser, refetch: refecthUserProfile } = useQuery({
+  const { data: appUser } = useQuery({
     queryKey: ["userProfile"],
     queryFn: () => fetchUserProfile(),
     enabled: !!user.value,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
+  // Watch user state and clear queries when user becomes null
+  watch(user, (newUser) => {
+    if (!newUser) {
+      console.log("User state changed to null, clearing queries");
+    }
+  });
+
   // Initialize auth state
   const init = async () => {
+    // Get current session first
+    await getUser();
+
     const {
       data: { subscription },
-    } = $supabase.auth.onAuthStateChange(async (_event, session) => {
-      refetchUser();
+    } = $supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log("Auth state changed:", event, session);
+
+      if (event === "SIGNED_OUT") {
+        user.value = null;
+        router.push("/");
+        queryClient.removeQueries({
+          queryKey: ["userProfile", "profilePicture"],
+        });
+        console.log("User signed out");
+      }
+
+      if (session?.user) {
+        user.value = session.user;
+        const jwt = jwtDecode(session.access_token);
+        const isAdmin = jwt.app_metadata?.admin ?? false;
+        if (isAdmin) {
+          router.push("/admin");
+        }
+      }
     });
 
     return () => subscription.unsubscribe();
@@ -54,7 +95,6 @@ export const useAuth = () => {
         .single();
 
       if (error) throw error;
-      appUser.value = data as AppUser;
       return data;
     } catch (error) {
       console.error("Error fetching user profile:", error);
@@ -84,7 +124,6 @@ export const useAuth = () => {
         password,
       });
       if (error) throw error;
-      console.log("Sign up data:", data);
 
       // Create a user profile record in the database
       if (data.user) {
@@ -98,7 +137,11 @@ export const useAuth = () => {
         });
 
         if (profileError) {
-          console.error("Error creating user profile:", profileError);
+          // If profile creation fails, delete the auth user
+          await $supabase.auth.admin.deleteUser(data.user.id);
+          throw new Error(
+            "Failed to create user profile: " + profileError.message
+          );
         }
       }
     } catch (error) {
@@ -120,6 +163,12 @@ export const useAuth = () => {
         .single();
 
       if (error) throw error;
+
+      // Invalidate queries to refresh cached data
+      queryClient.invalidateQueries({
+        queryKey: ["userProfile"],
+      });
+
       return data;
     } catch (error) {
       console.error("Error updating user profile:", error);
@@ -130,9 +179,7 @@ export const useAuth = () => {
   // Sign out
   const signOut = async () => {
     try {
-      const { error } = await $supabase.auth.signOut();
-      if (error) throw error;
-      refecthUserProfile();
+      await $supabase.auth.signOut();
     } catch (error) {
       console.error("Error signing out:", error);
       throw error;
@@ -140,9 +187,9 @@ export const useAuth = () => {
   };
 
   return {
+    initAuth: init,
     user,
     appUser,
-    loading,
     signIn,
     signUp,
     signOut,

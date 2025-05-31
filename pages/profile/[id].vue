@@ -159,6 +159,8 @@
 </template>
 
 <script setup lang="ts">
+definePageMeta({ middleware: "auth" });
+
 import { ref, computed } from "vue";
 import { useRoute } from "vue-router";
 import { useDateFormat } from "@vueuse/core";

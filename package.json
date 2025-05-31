@@ -9,6 +9,7 @@
     "@vueuse/components": "^13.2.0",
     "@vueuse/core": "^13.2.0",
     "dayjs": "^1.11.13",
+    "jwt-decode": "^4.0.0",
     "nuxt": "^3.17.3",
     "tailwindcss": "^4.1.7",
     "vaul-vue": "^0.4.1",

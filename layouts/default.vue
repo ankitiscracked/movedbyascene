@@ -154,17 +154,6 @@ const activeTab = ref("");
 // Mobile Navigation State
 const selectedTab = ref("/");
 
-// Navigation Options
-const navigationOptions = [
-  { label: "Scene of the day", value: "/" },
-  { label: "Film Elements", value: "/elements" },
-];
-
-// Navigation Handler
-const handleTabChange = (value: string) => {
-  router.push(value);
-};
-
 // Initialize auth and scenes
 onMounted(async () => {
   // Set initial active tab based on current route
@@ -247,7 +236,7 @@ const userMenuItems = computed(() => [
     {
       label: "Sign Out",
       icon: "i-ph-sign-out",
-      onSelect: () => signOut(),
+      onSelect: async () => await signOut(),
     },
   ],
 ]);

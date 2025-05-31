@@ -140,8 +140,8 @@ export const useThoughts = () => {
       const { data, error: supabaseError } = await $supabase
         .from("thoughts")
         .update(updates)
-        .eq("id", id)
-        .eq("user_id", user.value.id) // Ensure the user can only update their own thoughts
+        .eq("thought_id", id)
+        .eq("user_uid", user.value.id) // Ensure the user can only update their own thoughts
         .select()
         .single();
 
@@ -164,7 +164,7 @@ export const useThoughts = () => {
   };
 
   // Delete a thought
-  const deleteThought = async (id: string) => {
+  const deleteThought = async (id: number) => {
     if (!user.value) {
       error.value = "You must be logged in to delete a thought";
       return false;
@@ -177,8 +177,8 @@ export const useThoughts = () => {
       const { error: supabaseError } = await $supabase
         .from("thoughts")
         .delete()
-        .eq("id", id)
-        .eq("user_id", user.value.id); // Ensure the user can only delete their own thoughts
+        .eq("thought_id", id)
+        .eq("user_uid", user.value.id); // Ensure the user can only delete their own thoughts
 
       if (supabaseError) throw supabaseError;
 

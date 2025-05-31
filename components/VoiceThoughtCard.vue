@@ -62,24 +62,45 @@
       <span class="text-xs text-stone-500 dark:text-gray-400">{{
         formatDate(thought.created_at)
       }}</span>
-      <ThoughtFavouriteButton :thought="thought" />
+      <div class="flex items-center gap-2">
+        <ThoughtFavouriteButton :thought="thought" />
+        <UDropdownMenu
+          v-if="isCurrentUser"
+          :items="menuItems"
+          :popper="{ placement: 'bottom-end' }"
+        >
+          <UButton
+            variant="ghost"
+            icon="i-heroicons-ellipsis-horizontal-20-solid"
+          />
+        </UDropdownMenu>
+      </div>
     </div>
   </UCard>
 </template>
 
 <script setup lang="ts">
 import { useQuery } from "@tanstack/vue-query";
+import { computed } from "vue";
 import type { Thought } from "~/types";
+import { useThoughts } from "~/composables/useThoughts";
 import { FILM_ELEMENTS } from "~/utils/constants";
 
 const props = defineProps<{
   thought: Thought;
 }>();
 
+const emit = defineEmits<{
+  (e: "delete"): void;
+  (e: "edit"): void;
+  (e: "favorite", thoughtId: string): void;
+}>();
+
 const { $supabase } = useNuxtApp();
 const expirySeconds = 1000 * 60 * 60 * 12; // 12 hours
 
 const { user } = useAuth();
+const { deleteThought } = useThoughts();
 const { profilePictureUrl } = useUserDetails(props.thought.user_uid);
 
 const { data: signedAudioUrl, isLoading: isLoadingAudio } = useQuery({
@@ -143,5 +164,41 @@ const getElementBgClass = (elementValue: string) => {
 const getElementFgClass = (elementValue: string) => {
   const element = FILM_ELEMENTS.find((elem) => elem.value === elementValue);
   return element ? element.fgClass : "text-gray-800";
+};
+
+const isCurrentUser = computed(() => {
+  return user.value && user.value?.id === props.thought.user_uid;
+});
+
+const menuItems = computed(() => {
+  const items = [];
+
+  if (isCurrentUser.value) {
+    items.push(
+      {
+        label: "Edit",
+        icon: "i-heroicons-pencil-square",
+        click: () => emit("edit"),
+      },
+      {
+        label: "Delete",
+        icon: "i-heroicons-trash",
+        click: () => handleDelete(),
+      }
+    );
+  }
+
+  return items;
+});
+
+const handleDelete = async () => {
+  try {
+    const success = await deleteThought(props.thought.thought_id);
+    if (success) {
+      emit("delete");
+    }
+  } catch (error) {
+    console.error("Error deleting thought:", error);
+  }
 };
 </script>

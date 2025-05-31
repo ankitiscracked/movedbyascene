@@ -5,6 +5,7 @@ export const useUserDetails = (userId: string | undefined) => {
   const { data: profilePictureUrl, refetch: refetchProfilePicture } = useQuery({
     queryKey: ["profilePicture", userId],
     queryFn: async () => {
+      if (!userId) return null;
       // Create a signed URL for accessing the profile picture
       const { data, error } = await $supabase.storage
         .from("profile-pictures")

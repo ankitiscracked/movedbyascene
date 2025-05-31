@@ -135,7 +135,9 @@
 import { computed, ref } from "vue";
 import type { Thought } from "~/types";
 import { useAuth } from "~/composables/useAuth";
+import { useThoughts } from "~/composables/useThoughts";
 import { FILM_ELEMENTS } from "~/utils/constants";
+import { useQueryClient } from "@tanstack/vue-query";
 
 const props = defineProps<{
   thought: Thought;
@@ -148,8 +150,11 @@ const emit = defineEmits<{
 }>();
 
 const { user } = useAuth();
+const { deleteThought } = useThoughts();
 const { profilePictureUrl } = useUserDetails(props.thought.user_uid);
-
+const queryClient = useQueryClient();
+const route = useRoute();
+const toast = useToast();
 // Modal state
 const isModalOpen = ref(false);
 
@@ -170,7 +175,7 @@ const menuItems = computed(() => {
       {
         label: "Delete",
         icon: "i-heroicons-trash",
-        click: () => emit("delete"),
+        onSelect: () => handleDelete(),
       }
     );
   }
@@ -219,6 +224,20 @@ const getElementBgClass = (elementValue: string) => {
 const getElementFgClass = (elementValue: string) => {
   const element = FILM_ELEMENTS.find((elem) => elem.value === elementValue);
   return element ? element.fgClass : "text-gray-800";
+};
+
+const handleDelete = async () => {
+  try {
+    await deleteThought(props.thought.thought_id);
+    queryClient.invalidateQueries({
+      queryKey: ["thoughts", route.params.date],
+    });
+  } catch (error) {
+    console.error("Error deleting thought:", error);
+    toast.add({
+      title: "Error deleting thought",
+    });
+  }
 };
 </script>
 
