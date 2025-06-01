@@ -12,11 +12,11 @@
             class="flex flex-col items-center justify-center dark:bg-stone-900 rounded-xl aspect-video bg-white/10 backdrop-blur-sm"
           >
             <UIcon
-              name="i-ph-video-camera-slash"
-              class="mb-4 text-4xl text-stone-600 lg:text-6xl dark:text-stone-300"
+              name="i-ph-video-camera-slash-light"
+              class="mb-4 text-4xl text-stone-500 lg:text-6xl dark:text-stone-300"
             />
             <h1
-              class="mb-2 text-xl font-bold text-stone-800 lg:text-2xl dark:text-stone-100"
+              class="mb-2 text-xl font-bold text-stone-700 lg:text-2xl dark:text-stone-100"
             >
               No Scene Available
             </h1>
@@ -141,11 +141,10 @@ const showAuthModal = ref(false);
 // Mobile Scene Navigation State
 
 const { data, isPending, error } = useQuery({
-  queryKey: ["thoughts", route.params.date],
-  queryFn: async () => await fetchSceneByDate(route.params.date as string),
-  enabled: !!route.params.date,
+  queryKey: ["thoughts", () => route.params.date],
+  queryFn: () => fetchSceneByDate(route.params.date as string),
+  enabled: () => !!route.params.date,
   staleTime: 1000 * 60 * 60, // 1 hour
-  retry: false,
 });
 
 const currentScene = computed(() => {

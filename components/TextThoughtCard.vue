@@ -60,11 +60,78 @@
         <UButton
           variant="ghost"
           icon="i-heroicons-ellipsis-horizontal-20-solid"
-          class="ml-2"
+          class="ml-2 cursor-pointer"
         />
       </UDropdownMenu>
     </div>
   </UCard>
+
+  <!-- Edit Modal -->
+  <UDrawer v-model:open="isEditMode" overlay :ui="{ width: 'max-w-2xl' }">
+    <template #content>
+      <div
+        class="flex flex-col items-start gap-4 p-6 mx-auto bg-white rounded-lg dark:bg-stone-900 xl:w-1/3 2xl:w-2/5"
+      >
+        <h3 class="text-lg font-semibold">Edit Your Thought</h3>
+        <UTextarea
+          v-model="editContent"
+          placeholder="Edit your thoughts about this scene..."
+          :rows="8"
+          size="xl"
+          :highlight="false"
+          class="w-full text-lg font-medium focus-visible:outline-none"
+          :ui="{ base: 'focus-visible:outline-none' }"
+        />
+        <div class="w-full">
+          <p class="mb-2 text-sm text-stone-600 dark:text-stone-400">
+            Film Elements (choose up to 2)
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span
+              v-for="element in FILM_ELEMENTS"
+              :key="element.value"
+              class="px-4 py-1 text-sm rounded-full cursor-pointer"
+              :class="[
+                editSelectedElements.includes(element.value)
+                  ? element.bgClass
+                  : 'bg-gray-100 dark:bg-stone-800',
+                editSelectedElements.includes(element.value)
+                  ? element.fgClass
+                  : 'text-gray-800 dark:text-stone-100',
+              ]"
+              @click="toggleEditElement(element.value)"
+            >
+              {{ element.label }}
+            </span>
+          </div>
+          <p
+            v-if="editSelectedElements.length >= 2"
+            class="mt-1 text-xs text-stone-500 dark:text-stone-400"
+          >
+            Maximum 2 elements selected
+          </p>
+        </div>
+        <div class="flex justify-end w-full gap-4">
+          <UButton class="border-[1.5px]" variant="outline" @click="cancelEdit">
+            Cancel
+          </UButton>
+          <UButton
+            @click="submitEdit"
+            class="cursor-pointer"
+            :disabled="editSubmitting || !editContent.trim()"
+          >
+            <span v-if="editSubmitting" class="flex items-center gap-2">
+              <span
+                class="w-2 h-2 bg-current rounded-full animate-pulse"
+              ></span>
+              Updating
+            </span>
+            <span v-else>Update</span>
+          </UButton>
+        </div>
+      </div>
+    </template>
+  </UDrawer>
 
   <!-- Modal for full text content -->
   <UModal v-model:open="isModalOpen" :ui="{ width: 'w-full max-w-2xl' }">
@@ -150,13 +217,20 @@ const emit = defineEmits<{
 }>();
 
 const { user } = useAuth();
-const { deleteThought } = useThoughts();
+const { deleteThought, updateThought } = useThoughts();
 const { profilePictureUrl } = useUserDetails(props.thought.user_uid);
 const queryClient = useQueryClient();
 const route = useRoute();
 const toast = useToast();
+
 // Modal state
 const isModalOpen = ref(false);
+
+// Edit state
+const isEditMode = ref(false);
+const editContent = ref("");
+const editSelectedElements = ref<string[]>([]);
+const editSubmitting = ref(false);
 
 const isCurrentUser = computed(() => {
   return user.value && user.value?.id === props.thought.user_uid;
@@ -170,11 +244,13 @@ const menuItems = computed(() => {
       {
         label: "Edit",
         icon: "i-ph-cursor-text",
-        click: () => emit("edit"),
+        class: "cursor-pointer",
+        onSelect: () => startEdit(),
       },
       {
         label: "Delete",
         icon: "i-ph-trash-simple",
+        class: "cursor-pointer",
         onSelect: () => handleDelete(),
       }
     );
@@ -224,6 +300,65 @@ const getElementBgClass = (elementValue: string) => {
 const getElementFgClass = (elementValue: string) => {
   const element = FILM_ELEMENTS.find((elem) => elem.value === elementValue);
   return element ? element.fgClass : "text-gray-800";
+};
+
+// Edit functions
+const startEdit = () => {
+  editContent.value = props.thought.content;
+  editSelectedElements.value = props.thought.film_elements
+    ? [...props.thought.film_elements]
+    : [];
+  isEditMode.value = true;
+};
+
+const cancelEdit = () => {
+  isEditMode.value = false;
+  editContent.value = "";
+  editSelectedElements.value = [];
+};
+
+const toggleEditElement = (element: string) => {
+  if (editSelectedElements.value.includes(element)) {
+    editSelectedElements.value = editSelectedElements.value.filter(
+      (e) => e !== element
+    );
+  } else if (editSelectedElements.value.length < 2) {
+    editSelectedElements.value.push(element);
+  }
+};
+
+const submitEdit = async () => {
+  if (!editContent.value.trim()) return;
+
+  try {
+    editSubmitting.value = true;
+    await updateThought(
+      props.thought.thought_id,
+      editContent.value,
+      editSelectedElements.value
+    );
+
+    queryClient.invalidateQueries({
+      queryKey: ["thoughts", route.params.date],
+    });
+
+    isEditMode.value = false;
+    editContent.value = "";
+    editSelectedElements.value = [];
+
+    toast.add({
+      title: "Success",
+      description: "Your thought was updated successfully!",
+    });
+  } catch (error) {
+    console.error("Error updating thought:", error);
+    toast.add({
+      title: "Error",
+      description: "Failed to update your thought. Please try again.",
+    });
+  } finally {
+    editSubmitting.value = false;
+  }
 };
 
 const handleDelete = async () => {

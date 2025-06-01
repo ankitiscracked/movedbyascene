@@ -3,7 +3,7 @@
     class="flex flex-col items-center justify-center h-full gap-1 dark:bg-stone-900 animate-pulse rounded-xl bg-gray-100/20 backdrop-blur-sm"
   >
     <UIcon
-      name="i-ph-film-slate"
+      name="i-ph-film-slate-light"
       class="text-6xl text-stone-600 lg:text-6xl dark:text-stone-300"
     />
     <span class="text-sm font-semibold text-stone-600 dark:text-stone-100"

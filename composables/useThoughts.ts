@@ -11,7 +11,7 @@ export const useThoughts = () => {
   const { data: userFavorites, refetch: refetchUserFavorites } = useQuery({
     queryKey: ["userFavorites"],
     queryFn: () => fetchUserFavorites(user.value!.id),
-    enabled: !!user.value,
+    enabled: () => !!user.value,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
@@ -197,11 +197,8 @@ export const useThoughts = () => {
 
   // Get thoughts by film element
   const getThoughtsByFilmElement = async (element: string) => {
-    loading.value = true;
-    error.value = null;
-
     try {
-      const { data, error: supabaseError } = await $supabase
+      const { data, error } = await $supabase
         .from("thoughts")
         .select(
           `
@@ -213,35 +210,11 @@ export const useThoughts = () => {
         .contains("film_elements", [element])
         .order("created_at", { ascending: false });
 
-      if (supabaseError) throw supabaseError;
-
-      // Generate signed URLs for voice thoughts
-      const processedThoughts = await Promise.all(
-        data.map(async (thought) => {
-          if (thought.voice_thought_filename) {
-            try {
-              const { data: signedUrlData } = await $supabase.storage
-                .from("voice-thoughts")
-                .createSignedUrl(thought.voice_thought_filename, 3600); // 1 hour expiry
-
-              if (signedUrlData?.signedUrl) {
-                thought.audio_url = signedUrlData.signedUrl;
-              }
-            } catch (urlError) {
-              console.error("Error generating signed URL for audio:", urlError);
-            }
-          }
-          return thought;
-        })
-      );
-
-      return processedThoughts;
+      if (error) throw error;
+      return data ?? [];
     } catch (err: any) {
       console.error("Error fetching thoughts by film element:", err);
-      error.value = err.message;
-      return [];
-    } finally {
-      loading.value = false;
+      throw err;
     }
   };
 

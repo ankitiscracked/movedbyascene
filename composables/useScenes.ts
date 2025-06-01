@@ -9,7 +9,7 @@ export const useScenes = () => {
   const { data: scenes, isLoading: scenesLoading } = useQuery({
     queryKey: ["scenes"],
     queryFn: () => fetchScenes(),
-    staleTime: 1000 * 60 * 60, // 5 minutes
+    staleTime: 1000 * 60 * 60 * 12, // 12 hours
   });
 
   // Fetch all scenes
@@ -173,23 +173,25 @@ export const useScenes = () => {
   }) => {
     try {
       const { data, error } = await $supabase
-        .from('scenes')
-        .insert([{
-          date_featured: sceneData.date_featured,
-          title: sceneData.title,
-          movie_title: sceneData.movie_title,
-          scene_synopsis: sceneData.scene_synopsis || null,
-          scene_explanation: sceneData.scene_explanation || null,
-          image_url: `scenes/${sceneData.date_featured}.jpg`,
-          created_at: new Date().toISOString()
-        }])
+        .from("scenes")
+        .insert([
+          {
+            date_featured: sceneData.date_featured,
+            title: sceneData.title,
+            movie_title: sceneData.movie_title,
+            scene_synopsis: sceneData.scene_synopsis || null,
+            scene_explanation: sceneData.scene_explanation || null,
+            image_url: `scenes/${sceneData.date_featured}.jpg`,
+            created_at: new Date().toISOString(),
+          },
+        ])
         .select()
         .single();
 
       if (error) throw error;
       return data;
     } catch (error) {
-      console.error('Error creating scene:', error);
+      console.error("Error creating scene:", error);
       throw error;
     }
   };

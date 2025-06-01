@@ -212,21 +212,21 @@ const { data: profileUser, isLoading: loadingProfileUser } = useQuery({
     if (error) throw error;
     return data;
   },
-  enabled: !!userId.value,
+  enabled: () => !!userId.value,
   staleTime: 1000 * 60 * 5, // 5 minutes
 });
 
 const { data: userThoughts, isLoading: loadingUserThoughts } = useQuery({
   queryKey: ["userThoughts", userId],
   queryFn: async () => await fetchUserThoughts(userId.value),
-  enabled: !!userId.value,
+  enabled: () => !!userId.value,
   staleTime: 1000 * 60 * 5, // 5 minutes
 });
 
 const { data: favoriteThoughts, isLoading: loadingUserFavorites } = useQuery({
   queryKey: ["userFavorites", userId],
   queryFn: async () => await fetchUserFavorites(userId.value),
-  enabled: !!userId.value,
+  enabled: () => !!userId.value,
   staleTime: 1000 * 60 * 5, // 5 minutes
 });
 

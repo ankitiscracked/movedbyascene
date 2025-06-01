@@ -11,10 +11,10 @@
               class="flex items-center text-lg font-bold text-stone-800 dark:text-stone-100 lg:mr-8 lg:text-xl"
             >
               <UIcon
-                name="i-ph-film-slate"
-                class="mr-2 text-xl text-stone-700 dark:text-stone-300 lg:text-2xl"
+                name="i-ph-panorama-fill"
+                class="mr-2 text-2xl text-stone-700 dark:text-stone-300 lg:text-3xl"
               />
-              <span class="hidden sm:inline">Moved By A Scene</span>
+              <span class="hidden ml-1 sm:inline">Moved By A Scene</span>
               <span class="sm:hidden">MBAS</span>
             </NuxtLink>
             <div class="flex items-center gap-2">

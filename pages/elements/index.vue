@@ -55,11 +55,13 @@
 
       <!-- No Thoughts State -->
       <div
-        v-else-if="!thoughts"
-        class="flex flex-col items-center justify-center h-64"
+        v-else-if="thoughts?.length === 0"
+        class="flex flex-col items-center justify-center h-[calc(100vh-22rem)]"
       >
-        <p class="mb-2 text-stone-600">No thoughts found for this element.</p>
-        <UButton to="/" variant="ghost">Back to Home</UButton>
+        <UIcon name="i-ph-lightbulb" class="mb-4 text-4xl text-stone-500" />
+        <p class="mb-2 text-stone-600">
+          No thoughts yet for this film element.
+        </p>
       </div>
 
       <!-- Thoughts Grid -->
@@ -74,10 +76,9 @@
 
 <script setup lang="ts">
 import { FILM_ELEMENTS } from "~/utils/constants";
-import { useQuery, useQueryClient } from "@tanstack/vue-query";
+import { useQuery } from "@tanstack/vue-query";
 
 const { getThoughtsByFilmElement } = useThoughts();
-const { scenes } = useScenes();
 
 // Tabs for film elements
 const filmElementTabs = computed(() => {

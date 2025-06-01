@@ -47,9 +47,9 @@ const { $supabase } = useNuxtApp();
 const expirySeconds = 1000 * 60 * 60 * 12; // 12 hours
 
 const { data: signedImageUrl, isPending } = useQuery({
-  queryKey: ["sceneImage", props.date],
+  queryKey: ["sceneImage", () => props.date],
   queryFn: async () => await generateImageUrl(),
-  enabled: computed(() => !!props.scene),
+  enabled: () => !!props.scene,
   staleTime: expirySeconds, // 12 hours
 });
 

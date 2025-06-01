@@ -1,7 +1,9 @@
 <template>
   <div class="pb-6 max-sm:px-4 xl:mx-auto xl:w-1/3 2xl:2/5">
     <div class="flex items-center justify-between mb-6">
-      <h2 class="text-xl font-semibold text-stone-800 dark:text-stone-100">Request a Feature</h2>
+      <h2 class="text-xl font-semibold text-stone-800 dark:text-stone-100">
+        Request a Feature
+      </h2>
       <UButton
         variant="ghost"
         icon="i-ph-x-bold"
@@ -36,9 +38,10 @@
         </UButton>
         <UButton
           type="submit"
-          :loading="isSubmitting"
           :disabled="isSubmitting || !requestText.trim()"
+          class="cursor-pointer bg-stone-700 hover:bg-stone-500"
         >
+          <PulsatingDot v-if="isSubmitting" />
           Submit Request
         </UButton>
       </div>
@@ -77,7 +80,6 @@ const handleSubmit = async () => {
       title: "Feature request submitted!",
       description: "Thank you for your feedback. We'll review your request.",
       icon: "i-heroicons-check-circle",
-      color: "green",
     });
 
     // Reset form and close

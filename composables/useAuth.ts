@@ -1,4 +1,4 @@
-import type { User } from "@supabase/supabase-js";
+import type { AuthSession, User } from "@supabase/supabase-js";
 import { useQuery } from "@tanstack/vue-query";
 import { jwtDecode } from "jwt-decode";
 import type { User as AppUser } from "~/types";
@@ -40,7 +40,7 @@ export const useAuth = () => {
   const { data: appUser } = useQuery({
     queryKey: ["userProfile"],
     queryFn: () => fetchUserProfile(),
-    enabled: !!user.value,
+    enabled: () => !!user.value,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
@@ -72,26 +72,12 @@ export const useAuth = () => {
 
       if (event === "SIGNED_IN" && session?.user) {
         user.value = session.user;
-        
+
         // Check if user record exists, if not create it
-        const { data: existingUser } = await $supabase
-          .from("users")
-          .select("user_id")
-          .eq("auth_uid", session.user.id)
-          .single();
-        
-        if (!existingUser) {
-          // Create user record using metadata
-          await $supabase.from("users").insert({
-            full_name: session.user.user_metadata.full_name,
-            email: session.user.email,
-            avatar_url: session.user.user_metadata.avatar_url,
-            auth_uid: session.user.id,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          });
-        }
-        
+        setTimeout(async () => {
+          await createDatabaseUser(session);
+        }, 0);
+
         const jwt = jwtDecode(session.access_token);
         const isAdmin = jwt.app_metadata?.admin ?? false;
         if (isAdmin) {
@@ -144,13 +130,13 @@ export const useAuth = () => {
         password,
         options: {
           data: {
-            full_name: fullName
+            full_name: fullName,
           },
-          emailRedirectTo: "http://localhost:3001/auth/success", // Adjust this URL as needed
-        }
+          emailRedirectTo: "https://movedbyascene.com/auth/success", // Adjust this URL as needed
+        },
       });
       if (error) throw error;
-      
+
       return data;
     } catch (error) {
       console.error("Error signing up:", error);
@@ -193,6 +179,26 @@ export const useAuth = () => {
       throw error;
     }
   };
+
+  async function createDatabaseUser(session: AuthSession) {
+    const { data: existingUser } = await $supabase
+      .from("users")
+      .select("user_id")
+      .eq("auth_uid", session.user.id)
+      .single();
+
+    if (!existingUser) {
+      // Create user record using metadata
+      await $supabase.from("users").insert({
+        full_name: session.user.user_metadata.full_name,
+        email: session.user.email,
+        avatar_url: session.user.user_metadata.avatar_url,
+        auth_uid: session.user.id,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      });
+    }
+  }
 
   return {
     initAuth: init,

@@ -101,9 +101,9 @@ const { deleteThought } = useThoughts();
 const { profilePictureUrl } = useUserDetails(props.thought.user_uid);
 
 const { data: signedAudioUrl, isLoading: isLoadingAudio } = useQuery({
-  queryKey: ["audioSignedUrl", props.thought.voice_thought_filename],
+  queryKey: ["audioSignedUrl", () => props.thought.voice_thought_filename],
   queryFn: async () => await generateAudioUrl(),
-  enabled: !!props.thought.voice_thought_filename,
+  enabled: () => !!props.thought.voice_thought_filename,
   staleTime: expirySeconds, // 12 hours
 });
 
