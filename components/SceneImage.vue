@@ -1,6 +1,8 @@
 <template>
   <!-- Loading State -->
-  <LoadingStateView v-if="isPending" />
+  <div v-if="isPending" class="aspect-video">
+    <LoadingStateView />
+  </div>
 
   <!-- Scene Image -->
   <CustomImage
@@ -44,11 +46,7 @@ const { $supabase } = useNuxtApp();
 
 const expirySeconds = 1000 * 60 * 60 * 12; // 12 hours
 
-const {
-  data: signedImageUrl,
-  isPending,
-  error: signedUrlError,
-} = useQuery({
+const { data: signedImageUrl, isPending } = useQuery({
   queryKey: ["sceneImage", props.date],
   queryFn: async () => await generateImageUrl(),
   enabled: computed(() => !!props.scene),

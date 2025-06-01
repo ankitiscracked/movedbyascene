@@ -122,6 +122,7 @@
         <AuthForm
           :initial-mode="authModalMode"
           :onAuthSuccess="onAuthSuccess"
+          @close="showAuthModal = false"
         />
       </template>
     </UDrawer>

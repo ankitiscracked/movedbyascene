@@ -48,7 +48,10 @@
       </div>
 
       <!-- Loading State -->
-      <LoadingStateView v-if="isPending" />
+
+      <div v-if="isPending" class="h-[calc(100vh-22rem)]">
+        <LoadingStateView />
+      </div>
 
       <!-- No Thoughts State -->
       <div
@@ -92,7 +95,7 @@ const selectedElement = ref(FILM_ELEMENTS[0].value);
 const { data: thoughts, isPending } = useQuery({
   queryKey: ["thoughts", selectedElement],
   queryFn: async () => await getThoughtsByFilmElement(selectedElement.value),
-  staleTime: 1000 * 30, // 30 seconds
+  staleTime: 1000 * 60 * 5, // 5 minutes
 });
 
 // Get element background class

@@ -1,6 +1,8 @@
 <template>
   <div class="w-full px-4 py-4 sm:px-4 sm:py-8">
-    <LoadingStateView v-if="loading" />
+    <div v-if="loading" class="h-[calc(100vh-16rem)]">
+      <LoadingStateView />
+    </div>
 
     <div v-else-if="error" class="text-center text-red-500">
       {{ error }}
@@ -125,7 +127,11 @@
                 />
               </template>
             </div>
-            <div v-else class="py-12 text-center text-stone-500">
+            <div
+              v-else
+              class="flex flex-col items-center py-12 text-center text-stone-500"
+            >
+              <UIcon name="i-ph-coffee" class="w-8 h-8 mb-4 text-stone-400" />
               {{ isCurrentUser ? "You haven't" : "This user hasn't" }} shared
               any thoughts yet.
             </div>
@@ -148,7 +154,14 @@
                 />
               </template>
             </div>
-            <div v-else class="py-12 text-center text-stone-500">
+            <div
+              v-else
+              class="flex flex-col items-center py-12 text-center text-stone-500"
+            >
+              <UIcon
+                name="i-ph-flower-lotus"
+                class="w-8 h-8 mb-4 text-stone-400"
+              />
               No favorite thoughts yet.
             </div>
           </template>
@@ -200,18 +213,21 @@ const { data: profileUser, isLoading: loadingProfileUser } = useQuery({
     return data;
   },
   enabled: !!userId.value,
+  staleTime: 1000 * 60 * 5, // 5 minutes
 });
 
 const { data: userThoughts, isLoading: loadingUserThoughts } = useQuery({
   queryKey: ["userThoughts", userId],
   queryFn: async () => await fetchUserThoughts(userId.value),
   enabled: !!userId.value,
+  staleTime: 1000 * 60 * 5, // 5 minutes
 });
 
 const { data: favoriteThoughts, isLoading: loadingUserFavorites } = useQuery({
   queryKey: ["userFavorites", userId],
   queryFn: async () => await fetchUserFavorites(userId.value),
   enabled: !!userId.value,
+  staleTime: 1000 * 60 * 5, // 5 minutes
 });
 
 const loading = computed(() => {

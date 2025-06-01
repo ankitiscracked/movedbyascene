@@ -9,7 +9,7 @@ export const useScenes = () => {
   const { data: scenes, isLoading: scenesLoading } = useQuery({
     queryKey: ["scenes"],
     queryFn: () => fetchScenes(),
-    staleTime: 1000 * 60, // 5 minutes
+    staleTime: 1000 * 60 * 60, // 5 minutes
   });
 
   // Fetch all scenes

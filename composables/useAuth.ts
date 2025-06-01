@@ -70,8 +70,28 @@ export const useAuth = () => {
         console.log("User signed out");
       }
 
-      if (session?.user) {
+      if (event === "SIGNED_IN" && session?.user) {
         user.value = session.user;
+        
+        // Check if user record exists, if not create it
+        const { data: existingUser } = await $supabase
+          .from("users")
+          .select("user_id")
+          .eq("auth_uid", session.user.id)
+          .single();
+        
+        if (!existingUser) {
+          // Create user record using metadata
+          await $supabase.from("users").insert({
+            full_name: session.user.user_metadata.full_name,
+            email: session.user.email,
+            avatar_url: session.user.user_metadata.avatar_url,
+            auth_uid: session.user.id,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          });
+        }
+        
         const jwt = jwtDecode(session.access_token);
         const isAdmin = jwt.app_metadata?.admin ?? false;
         if (isAdmin) {
@@ -122,28 +142,16 @@ export const useAuth = () => {
       const { data, error } = await $supabase.auth.signUp({
         email,
         password,
+        options: {
+          data: {
+            full_name: fullName
+          },
+          emailRedirectTo: "http://localhost:3001/auth/success", // Adjust this URL as needed
+        }
       });
       if (error) throw error;
-
-      // Create a user profile record in the database
-      if (data.user) {
-        const { error: profileError } = await $supabase.from("users").insert({
-          full_name: fullName,
-          email,
-          avatar_url: data.user.user_metadata.avatar_url,
-          auth_uid: data.user.id,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        });
-
-        if (profileError) {
-          // If profile creation fails, delete the auth user
-          await $supabase.auth.admin.deleteUser(data.user.id);
-          throw new Error(
-            "Failed to create user profile: " + profileError.message
-          );
-        }
-      }
+      
+      return data;
     } catch (error) {
       console.error("Error signing up:", error);
       throw error;

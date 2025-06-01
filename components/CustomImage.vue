@@ -1,5 +1,7 @@
 <template>
-  <LoadingStateView v-if="isLoading" />
+  <div v-if="isLoading" class="aspect-video">
+    <LoadingStateView />
+  </div>
   <div v-else class="relative rounded-xl">
     <img
       :src="imageRef.src"

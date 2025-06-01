@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex flex-col items-center justify-center gap-1 dark:bg-stone-900 aspect-video animate-pulse rounded-xl bg-gray-100/20 backdrop-blur-sm"
+    class="flex flex-col items-center justify-center h-full gap-1 dark:bg-stone-900 animate-pulse rounded-xl bg-gray-100/20 backdrop-blur-sm"
   >
     <UIcon
       name="i-ph-film-slate"

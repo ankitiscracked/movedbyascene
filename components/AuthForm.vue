@@ -2,54 +2,86 @@
   <div
     class="flex flex-col items-start pb-6 bg-white rounded-lg dark:bg-stone-900 max-sm:px-4 xl:mx-auto xl:w-1/4"
   >
-    <h3 class="mb-4 text-lg font-semibold text-center">
-      {{ isLogin ? "Sign In" : "Sign Up" }}
-    </h3>
-
-    <form @submit.prevent="handleAuth" class="w-full space-y-5">
-      <UFormField label="Your full name" v-if="!isLogin" required>
-        <UInput
-          v-model="authForm.fullName"
-          type="text"
-          class="w-full"
-          placeholder="Enter your full name"
-          required
+    <template v-if="emailConfirmationPending">
+      <div
+        class="flex flex-col items-center justify-center h-full p-6 mt-4 mb-8"
+      >
+        <UIcon
+          name="i-ph-coffee"
+          class="w-16 h-16 mb-4 text-stone-500 dark:text-stone-400"
         />
-      </UFormField>
-      <UFormField label="Email" required>
-        <UInput v-model="authForm.email" type="email" required class="w-full" />
-      </UFormField>
-      <UFormField label="Password" required>
-        <UInput
-          v-model="authForm.password"
-          type="password"
-          required
-          class="w-full"
-        />
-      </UFormField>
-
-      <p v-if="errorMessage" class="text-sm text-red-500">
-        {{ errorMessage }}
-      </p>
-
-      <div class="flex items-center justify-between pt-2">
+        <p class="text-lg text-center text-stone-700 dark:text-stone-400">
+          Head over to your inbox, click the confirmation link, and hop right
+          back in!
+        </p>
         <UButton
-          variant="ghost"
-          @click="isLogin = !isLogin"
-          class="cursor-pointer text-stone-700 dark:text-stone-300"
+          @click="$emit('close')"
+          class="mt-4 text-white cursor-pointer bg-stone-700 hover:bg-stone-600 dark:bg-stone-700"
         >
-          {{ isLogin ? "Need an account?" : "Already have an account?" }}
-        </UButton>
-        <UButton
-          :disabled="loading || !authForm.email.trim() || !authForm.password.trim() || (!isLogin && !authForm.fullName.trim())"
-          type="submit"
-          class="text-white cursor-pointer bg-stone-800 hover:bg-stone-700 dark:bg-stone-700 dark:hover:bg-stone-600"
-        >
-          <PulsatingDot v-if="loading" />
-          {{ isLogin ? "Sign In" : "Sign Up" }}
+          Close
         </UButton>
       </div>
-    </form>
+    </template>
+
+    <template v-else>
+      <h3 class="mb-4 text-lg font-semibold text-center">
+        {{ isLogin ? "Sign In" : "Sign Up" }}
+      </h3>
+
+      <form @submit.prevent="handleAuth" class="w-full space-y-5">
+        <UFormField label="Your full name" v-if="!isLogin" required>
+          <UInput
+            v-model="authForm.fullName"
+            type="text"
+            class="w-full"
+            required
+          />
+        </UFormField>
+        <UFormField label="Email" required>
+          <UInput
+            v-model="authForm.email"
+            type="email"
+            required
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField label="Password" required>
+          <UInput
+            v-model="authForm.password"
+            type="password"
+            required
+            class="w-full"
+          />
+        </UFormField>
+
+        <p v-if="errorMessage" class="text-sm text-red-500">
+          {{ errorMessage }}
+        </p>
+
+        <div class="flex items-center justify-between pt-2">
+          <UButton
+            variant="ghost"
+            @click="isLogin = !isLogin"
+            class="cursor-pointer text-stone-700 dark:text-stone-300"
+          >
+            {{ isLogin ? "Need an account?" : "Already have an account?" }}
+          </UButton>
+          <UButton
+            :disabled="
+              loading ||
+              !authForm.email.trim() ||
+              !authForm.password.trim() ||
+              (!isLogin && !authForm.fullName.trim())
+            "
+            type="submit"
+            class="text-white cursor-pointer bg-stone-800 hover:bg-stone-700 dark:bg-stone-700 dark:hover:bg-stone-600"
+          >
+            <PulsatingDot v-if="loading" />
+            {{ isLogin ? "Sign In" : "Sign Up" }}
+          </UButton>
+        </div>
+      </form>
+    </template>
   </div>
 </template>
 
@@ -73,6 +105,7 @@ const props = defineProps({
 const isLogin = ref(props.initialMode === "login");
 const loading = ref(false);
 const errorMessage = ref("");
+const emailConfirmationPending = ref(false);
 
 // Auth form
 const authForm = ref({
@@ -96,9 +129,7 @@ const handleAuth = async () => {
         authForm.value.fullName
       );
 
-      // Show success message after signup
-      errorMessage.value = "Account created! You can now sign in.";
-      isLogin.value = true;
+      emailConfirmationPending.value = true;
       authForm.value = { fullName: "", email: "", password: "" };
       return;
     }

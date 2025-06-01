@@ -144,7 +144,7 @@ const { data, isPending, error } = useQuery({
   queryKey: ["thoughts", route.params.date],
   queryFn: async () => await fetchSceneByDate(route.params.date as string),
   enabled: !!route.params.date,
-  staleTime: 1000 * 30, // 1 minute
+  staleTime: 1000 * 60 * 60, // 1 hour
   retry: false,
 });
 
