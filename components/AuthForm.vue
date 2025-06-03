@@ -80,13 +80,41 @@
             {{ isLogin ? "Sign In" : "Sign Up" }}
           </UButton>
         </div>
+
+        <div class="relative pt-4">
+          <div class="absolute inset-0 flex items-center">
+            <div
+              class="w-full border-t border-stone-300 dark:border-stone-600"
+            ></div>
+          </div>
+          <div class="relative flex justify-center text-sm">
+            <span
+              class="px-2 bg-white text-stone-500 dark:bg-stone-900 dark:text-stone-400"
+            >
+              or
+            </span>
+          </div>
+        </div>
+
+        <div class="flex justify-center">
+          <UButton
+            @click="handleGoogleAuth"
+            :disabled="loadingGoogleAuth"
+            variant="outline"
+            class="mb-2 border-stone-300 text-stone-700 hover:bg-stone-50 dark:border-stone-600 dark:text-stone-300 dark:hover:bg-stone-800"
+          >
+            <UIcon name="i-simple-icons-google" class="w-4 h-4 mr-2" />
+            Continue with Google
+            <PulsatingDot v-if="loadingGoogleAuth" />
+          </UButton>
+        </div>
       </form>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-const { signIn, signUp } = useAuth();
+const { signIn, signUp, signInWithGoogle } = useAuth();
 const emit = defineEmits(["close", "success"]);
 
 // Props with defaults
@@ -104,6 +132,7 @@ const props = defineProps({
 // Auth state
 const isLogin = ref(props.initialMode === "login");
 const loading = ref(false);
+const loadingGoogleAuth = ref(false);
 const errorMessage = ref("");
 const emailConfirmationPending = ref(false);
 
@@ -142,6 +171,19 @@ const handleAuth = async () => {
     errorMessage.value = error.message || "Authentication failed";
   } finally {
     loading.value = false;
+  }
+};
+
+// Handle Google authentication
+const handleGoogleAuth = async () => {
+  try {
+    loadingGoogleAuth.value = true;
+    errorMessage.value = "";
+    await signInWithGoogle();
+  } catch (error: any) {
+    console.error("Google authentication error:", error);
+    errorMessage.value = error.message || "Google authentication failed";
+    loadingGoogleAuth.value = false;
   }
 };
 

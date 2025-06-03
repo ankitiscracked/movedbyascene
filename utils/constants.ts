@@ -70,3 +70,5 @@ export const FILM_ELEMENTS = [
     fgClass: 'text-teal-800',
   },
 ];
+
+export const PROD_BASE_URL = 'https://movedbyascene.com';

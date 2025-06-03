@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/vue-query";
 import { jwtDecode } from "jwt-decode";
 import type { User as AppUser } from "~/types";
 import { useQueryClient } from "@tanstack/vue-query";
+import { PROD_BASE_URL } from "~/utils/constants";
 
 const isInitialized = useState<boolean>(() => false);
 let authSubscription: (() => void) | null = null;
@@ -124,6 +125,11 @@ export const useAuth = () => {
 
   // Sign up with email and password and username
   const signUp = async (email: string, password: string, fullName: string) => {
+    const isDev = import.meta.dev;
+    const redirectUrl = isDev 
+      ? `${window.location.origin}/auth/success`
+      : `${PROD_BASE_URL}/auth/success`;
+    
     try {
       const { data, error } = await $supabase.auth.signUp({
         email,
@@ -132,7 +138,7 @@ export const useAuth = () => {
           data: {
             full_name: fullName,
           },
-          emailRedirectTo: "https://movedbyascene.com/auth/success", // Adjust this URL as needed
+          emailRedirectTo: redirectUrl,
         },
       });
       if (error) throw error;
@@ -140,6 +146,27 @@ export const useAuth = () => {
       return data;
     } catch (error) {
       console.error("Error signing up:", error);
+      throw error;
+    }
+  };
+
+  // Sign in with Google
+  const signInWithGoogle = async () => {
+    const isDev = import.meta.dev;
+    const redirectUrl = isDev 
+      ? window.location.origin
+      : PROD_BASE_URL;
+    
+    try {
+      const { error } = await $supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: redirectUrl,
+        },
+      });
+      if (error) throw error;
+    } catch (error) {
+      console.error("Error signing in with Google:", error);
       throw error;
     }
   };
@@ -206,6 +233,7 @@ export const useAuth = () => {
     appUser,
     signIn,
     signUp,
+    signInWithGoogle,
     signOut,
     updateUserProfile,
   };
