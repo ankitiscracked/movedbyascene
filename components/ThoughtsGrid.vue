@@ -1,5 +1,5 @@
 <template>
-  <div class="mt-6 mb-16 thoughts-masonry-grid">
+  <div class="">
     <!-- Loading Skeletons -->
     <div
       v-if="isLoading"
@@ -9,7 +9,10 @@
     ></div>
 
     <!-- Actual Thoughts -->
-    <template v-else-if="thoughts && thoughts.length > 0">
+    <div
+      v-else-if="thoughts && thoughts.length > 0"
+      class="thoughts-masonry-grid mt-8"
+    >
       <template v-for="thought in thoughts" :key="thought.thought_id">
         <!-- Text Thought -->
         <TextThoughtCard
@@ -25,15 +28,19 @@
           @favorite="$emit('favorite', $event)"
         />
       </template>
-    </template>
+    </div>
 
     <!-- Empty State -->
     <div
       v-else
-      class="flex flex-col items-center justify-center w-full gap-2 py-16 text-center xl:gap-4 empty-state"
+      class="flex flex-col items-center justify-center w-full gap-2 py-16"
     >
       <UIcon name="i-ph-pen-nib" class="w-12 h-12 text-stone-400" />
-      <p class="text-stone-400">Start sharing your thoughts about this scene</p>
+      <h3 class="text-xl font-medium">It's empty here</h3>
+      <p class="text-stone-500">
+        Share your thoughts about this scene and inspire the next wave of film
+        lovers :)
+      </p>
     </div>
   </div>
 </template>

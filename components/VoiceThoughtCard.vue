@@ -1,7 +1,13 @@
 <template>
-  <UCard class="flex flex-col">
+  <UCard
+    class="flex flex-col"
+    :id="`thought-id-${thought.thought_id.toString()}`"
+    :ui="{
+      body: 'flex flex-col gap-3',
+    }"
+  >
     <!-- Card Header -->
-    <div class="flex items-center justify-between mb-4">
+    <div class="flex items-center justify-between">
       <div class="flex items-center">
         <NuxtLink
           :to="`/profile/${thought.user_uid}`"
@@ -22,19 +28,20 @@
 
     <!-- Audio Player -->
     <div class="flex-grow">
-      <!-- Loading State -->
+      <!-- Prompt Display -->
       <div
-        v-if="isLoadingAudio"
-        class="flex items-center justify-center gap-2 p-4 mb-4 rounded-lg bg-gray-50"
+        v-if="promptText"
+        class="p-3 mb-3 border-l-4 rounded-lg bg-stone-50 dark:bg-stone-800 border-stone-400"
       >
-        <PulsatingDot />
-        <span class="text-sm text-stone-600">Loading audio...</span>
+        <p class="text-sm italic text-stone-600 dark:text-stone-400">
+          Responding to: "{{ promptText }}"
+        </p>
       </div>
 
       <!-- Audio Player -->
       <CustomAudioPlayer
         v-else
-        :src="signedAudioUrl || ''"
+        :src="`${VOICE_THOUGHT_BUCKET_BASE_URL}/${thought.voice_thought_filename}`"
         :duration="thought.audio_duration"
       />
 
@@ -66,10 +73,7 @@
           :items="menuItems"
           :popper="{ placement: 'bottom-end' }"
         >
-          <UButton
-            variant="ghost"
-            icon="i-heroicons-ellipsis-horizontal-20-solid"
-          />
+          <UButton variant="ghost" icon="i-ph-dots-three-bold" />
         </UDropdownMenu>
       </div>
     </div>
@@ -81,7 +85,7 @@ import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 import type { Thought } from "~/types";
 import { useThoughts } from "~/composables/useThoughts";
-import { FILM_ELEMENTS } from "~/utils/constants";
+import { FILM_ELEMENTS, thoughtPrompts } from "~/utils/constants";
 
 const props = defineProps<{
   thought: Thought;
@@ -99,26 +103,6 @@ const expirySeconds = 1000 * 60 * 60 * 12; // 12 hours
 const { user } = useAuth();
 const { deleteThought } = useThoughts();
 const { profilePictureUrl } = useUserDetails(props.thought.user_uid);
-
-const { data: signedAudioUrl, isLoading: isLoadingAudio } = useQuery({
-  queryKey: ["audioSignedUrl", () => props.thought.voice_thought_filename],
-  queryFn: async () => await generateAudioUrl(),
-  enabled: () => !!props.thought.voice_thought_filename,
-  staleTime: expirySeconds, // 12 hours
-});
-
-const generateAudioUrl = async () => {
-  try {
-    const { data: audioSignedUrlData } = await $supabase.storage
-      .from("voice-thoughts")
-      .createSignedUrl(props.thought.voice_thought_filename!, expirySeconds); // 1 hour expiry
-
-    return audioSignedUrlData?.signedUrl;
-  } catch (error) {
-    console.error("Error generating signed URL for audio:", error);
-    throw error;
-  }
-};
 
 const formatDate = (dateString: string) => {
   if (!dateString) return "";
@@ -167,6 +151,12 @@ const isCurrentUser = computed(() => {
   return user.value && user.value?.id === props.thought.user_uid;
 });
 
+const promptText = computed(() => {
+  if (!props.thought.prompt_id) return null;
+  const prompt = thoughtPrompts.find((p) => p.id === props.thought.prompt_id);
+  return prompt?.text || null;
+});
+
 const menuItems = computed(() => {
   const items = [];
 
@@ -199,3 +189,59 @@ const handleDelete = async () => {
   }
 };
 </script>
+
+<style scoped>
+/* Highlight animation */
+@keyframes highlight {
+  0% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 rgba(255, 192, 203, 0);
+  }
+  20% {
+    background-color: rgba(255, 192, 203, 0.2);
+    box-shadow: 0 0 0 4px rgba(255, 192, 203, 0.2);
+  }
+  80% {
+    background-color: rgba(255, 192, 203, 0.2);
+    box-shadow: 0 0 0 4px rgba(255, 192, 203, 0.2);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 rgba(255, 192, 203, 0);
+  }
+}
+
+:deep(.highlight-element) {
+  animation: highlight 2s ease-in-out !important;
+  border-radius: 0.5rem !important;
+  transition: all 0.3s ease-in-out !important;
+  position: relative !important;
+  transform: translateZ(0) !important;
+  will-change: transform, background-color, box-shadow !important;
+}
+
+:deep(.highlight-element::before) {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5rem;
+  padding: 2px;
+  background: linear-gradient(
+    45deg,
+    rgba(255, 192, 203, 0.5),
+    rgba(255, 182, 193, 0.5)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
+:deep(.highlight-element > *) {
+  position: relative;
+  z-index: 2;
+}
+</style>

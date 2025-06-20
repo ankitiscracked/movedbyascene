@@ -5,13 +5,14 @@ import type { User as AppUser } from "~/types";
 import { useQueryClient } from "@tanstack/vue-query";
 import { PROD_BASE_URL } from "~/utils/constants";
 
-const isInitialized = useState<boolean>(() => false);
-let authSubscription: (() => void) | null = null;
-
 export const useAuth = () => {
+  const isInitialized = useState<boolean>(() => false);
   const { $supabase } = useNuxtApp();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const alreadySignedIn = useState<boolean>(() => false);
+  const showAuthModal = useState<boolean>(() => false);
+  const route = useRoute();
 
   const user = useState<User | null>(() => null);
 
@@ -20,10 +21,6 @@ export const useAuth = () => {
       isInitialized.value = true;
       await init();
     }
-  });
-
-  onUnmounted(() => {
-    authSubscription = null;
   });
 
   async function getUser() {
@@ -45,13 +42,6 @@ export const useAuth = () => {
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
-  // Watch user state and clear queries when user becomes null
-  watch(user, (newUser) => {
-    if (!newUser) {
-      console.log("User state changed to null, clearing queries");
-    }
-  });
-
   // Initialize auth state
   const init = async () => {
     // Get current session first
@@ -60,29 +50,24 @@ export const useAuth = () => {
     const {
       data: { subscription },
     } = $supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log("Auth state changed:", event, session);
-
       if (event === "SIGNED_OUT") {
         user.value = null;
         router.push("/");
         queryClient.removeQueries({
           queryKey: ["userProfile", "profilePicture"],
         });
-        console.log("User signed out");
       }
 
       if (event === "SIGNED_IN" && session?.user) {
         user.value = session.user;
 
-        // Check if user record exists, if not create it
-        setTimeout(async () => {
-          await createDatabaseUser(session);
-        }, 0);
-
-        const jwt = jwtDecode(session.access_token);
-        const isAdmin = jwt.app_metadata?.admin ?? false;
-        if (isAdmin) {
-          router.push("/admin");
+        if (!alreadySignedIn.value) {
+          const jwt = jwtDecode(session.access_token);
+          const isAdmin = jwt.app_metadata?.admin ?? false;
+          if (isAdmin) {
+            alreadySignedIn.value = true;
+            router.push("/admin");
+          }
         }
       }
     });
@@ -126,10 +111,10 @@ export const useAuth = () => {
   // Sign up with email and password and username
   const signUp = async (email: string, password: string, fullName: string) => {
     const isDev = import.meta.dev;
-    const redirectUrl = isDev 
+    const redirectUrl = isDev
       ? `${window.location.origin}/auth/success`
       : `${PROD_BASE_URL}/auth/success`;
-    
+
     try {
       const { data, error } = await $supabase.auth.signUp({
         email,
@@ -153,10 +138,9 @@ export const useAuth = () => {
   // Sign in with Google
   const signInWithGoogle = async () => {
     const isDev = import.meta.dev;
-    const redirectUrl = isDev 
-      ? window.location.origin
-      : PROD_BASE_URL;
-    
+    const baseUrl = isDev ? window.location.origin : PROD_BASE_URL;
+    const redirectUrl = `${baseUrl}${route.path}`;
+
     try {
       const { error } = await $supabase.auth.signInWithOAuth({
         provider: "google",
@@ -236,5 +220,6 @@ export const useAuth = () => {
     signInWithGoogle,
     signOut,
     updateUserProfile,
+    showAuthModal,
   };
 };

@@ -1,210 +1,180 @@
 <template>
-  <UDrawer v-model:open="showVoiceInput" overlay :ui="{ width: 'max-w-2xl' }">
-    <template #content>
+  <div class="flex flex-col gap-4 bg-white rounded-lg dark:bg-stone-900">
+    <!-- Recording Controls -->
+    <div class="w-full py-8 space-y-4 text-center">
+      <!-- Timer Display -->
       <div
-        class="flex flex-col items-center gap-4 p-6 mx-auto bg-white rounded-lg dark:bg-stone-900 xl:w-1/3 2xl:w-2/5"
+        v-if="recordingState !== 'idle'"
+        class="font-mono text-2xl text-gray-700 dark:text-stone-300"
       >
-        <h3 class="text-lg font-semibold">Record Voice Note</h3>
-
-        <!-- Recording Controls -->
-        <div class="w-full py-8 space-y-4 text-center">
-          <!-- Timer Display -->
-          <div
-            v-if="recordingState !== 'idle'"
-            class="font-mono text-2xl text-gray-700 dark:text-stone-300"
-          >
-            {{ formatTime(recordedTime) }} /
-            {{ formatTime(MAX_RECORDING_TIME) }}
-          </div>
-
-          <!-- Main Recording Button -->
-          <div class="flex justify-center gap-3">
-            <UButton
-              v-if="recordingState === 'idle'"
-              icon="i-heroicons-microphone"
-              size="xl"
-              @click="startRecording"
-              class="text-pink-600 cursor-pointer bg-pink-50 dark:bg-stone-800 hover:bg-pink-100 dark:hover:bg-stone-700"
-            >
-              Start Recording
-            </UButton>
-
-            <UButton
-              v-else-if="recordingState === 'recording'"
-              icon="i-heroicons-pause"
-              size="xl"
-              color="orange"
-              @click="pauseRecording"
-              class="cursor-pointer bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300"
-            >
-              Pause recording
-            </UButton>
-
-            <UButton
-              v-else-if="recordingState === 'done'"
-              icon="i-heroicons-check-circle"
-              size="xl"
-              color="green"
-              disabled
-              class="text-green-600 cursor-default bg-green-50 dark:bg-stone-800"
-            >
-              Recording Complete
-            </UButton>
-
-            <UButton
-              v-else-if="recordingState === 'paused'"
-              icon="i-heroicons-play"
-              size="xl"
-              :disabled="recordedTime >= MAX_RECORDING_TIME"
-              @click="resumeRecording"
-              class="cursor-pointer bg-emerald-50 dark:bg-stone-800 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {{
-                recordedTime >= MAX_RECORDING_TIME
-                  ? "Time Limit Reached"
-                  : "Resume"
-              }}
-            </UButton>
-          </div>
-
-          <!-- Done Button for Recording State -->
-          <div
-            v-if="recordingState === 'recording'"
-            class="flex justify-center"
-          >
-            <UButton
-              icon="i-ph-stop-fill"
-              variant="outline"
-              size="md"
-              @click="stopRecording"
-              class="text-blue-500 cursor-pointer bg-blue-50 dark:bg-stone-800"
-            >
-              Done
-            </UButton>
-          </div>
-
-          <!-- Additional Controls for Paused State -->
-          <div
-            v-if="recordingState === 'paused'"
-            class="flex justify-center gap-4"
-          >
-            <UButton
-              :icon="
-                isPlaying ? 'i-heroicons-speaker-wave' : 'i-heroicons-play'
-              "
-              variant="outline"
-              size="sm"
-              :loading="isPlaying"
-              @click="playRecording"
-            >
-              {{ isPlaying ? "Playing..." : "Play" }}
-            </UButton>
-            <UButton
-              icon="i-heroicons-arrow-path"
-              variant="outline"
-              size="sm"
-              color="red"
-              @click="restartRecording"
-              class="cursor-pointer"
-            >
-              Restart
-            </UButton>
-          </div>
-
-          <!-- Additional Controls for Done State -->
-          <div
-            v-if="recordingState === 'done'"
-            class="flex justify-center gap-4"
-          >
-            <UButton
-              :icon="
-                isPlaying ? 'i-heroicons-speaker-wave' : 'i-heroicons-play'
-              "
-              variant="outline"
-              size="sm"
-              :loading="isPlaying"
-              @click="playRecording"
-            >
-              {{ isPlaying ? "Playing..." : "Play" }}
-            </UButton>
-            <UButton
-              icon="i-heroicons-arrow-path"
-              variant="outline"
-              size="sm"
-              color="red"
-              @click="restartRecording"
-              class="cursor-pointer"
-            >
-              Restart
-            </UButton>
-          </div>
-        </div>
-
-        <div class="w-full">
-          <p class="mb-2 text-sm text-stone-600 dark:text-stone-400">
-            Film Elements (choose up to 2)
-          </p>
-          <div class="flex flex-wrap gap-2">
-            <span
-              v-for="element in FILM_ELEMENTS"
-              :key="element.value"
-              class="px-2 py-1 text-sm rounded-full cursor-pointer"
-              :class="[
-                selectedElements.includes(element.value)
-                  ? element.bgClass
-                  : 'bg-gray-100 dark:bg-stone-800',
-                selectedElements.includes(element.value)
-                  ? element.fgClass
-                  : 'text-gray-800 dark:text-stone-100',
-              ]"
-              @click="toggleElement(element.value)"
-            >
-              {{ element.label }}
-            </span>
-          </div>
-          <p
-            v-if="selectedElements.length >= 2"
-            class="mt-1 text-xs text-stone-500 dark:text-stone-400"
-          >
-            Maximum 2 elements selected
-          </p>
-        </div>
-
-        <div class="flex justify-between w-full gap-2">
-          <UButton
-            variant="outline"
-            @click="showVoiceInput = false"
-            class="border-[1.5px]"
-          >
-            Cancel
-          </UButton>
-          <UButton
-            :disabled="
-              !audioChunks.length ||
-              recordingState === 'recording' ||
-              submitting
-            "
-            @click="submitVoiceThought"
-          >
-            <span v-if="submitting" class="flex items-center gap-2">
-              <span
-                class="w-2 h-2 bg-current rounded-full animate-pulse"
-              ></span>
-              Submitting
-            </span>
-            <span v-else>Submit</span>
-          </UButton>
-        </div>
+        {{ formatTime(recordedTime) }} /
+        {{ formatTime(MAX_RECORDING_TIME) }}
       </div>
-    </template>
-  </UDrawer>
+
+      <!-- Main Recording Button -->
+      <div class="flex justify-center gap-3">
+        <UButton
+          v-if="recordingState === 'idle'"
+          icon="i-heroicons-microphone"
+          size="xl"
+          @click="startRecording"
+          class="text-pink-600 cursor-pointer bg-pink-50 dark:bg-stone-800 hover:bg-pink-100 dark:hover:bg-stone-700"
+        >
+          Start Recording
+        </UButton>
+
+        <UButton
+          v-else-if="recordingState === 'recording'"
+          icon="i-heroicons-pause"
+          size="xl"
+          color="orange"
+          @click="pauseRecording"
+          class="cursor-pointer bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300"
+        >
+          Pause recording
+        </UButton>
+
+        <UButton
+          v-else-if="recordingState === 'done'"
+          icon="i-heroicons-check-circle"
+          size="xl"
+          color="green"
+          disabled
+          class="text-green-600 cursor-default bg-green-50 dark:bg-stone-800"
+        >
+          Recording Complete
+        </UButton>
+
+        <UButton
+          v-else-if="recordingState === 'paused'"
+          icon="i-heroicons-play"
+          size="xl"
+          :disabled="recordedTime >= MAX_RECORDING_TIME"
+          @click="resumeRecording"
+          class="cursor-pointer bg-emerald-50 dark:bg-stone-800 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {{
+            recordedTime >= MAX_RECORDING_TIME ? "Time Limit Reached" : "Resume"
+          }}
+        </UButton>
+      </div>
+
+      <!-- Done Button for Recording State -->
+      <div v-if="recordingState === 'recording'" class="flex justify-center">
+        <UButton
+          icon="i-ph-stop-fill"
+          variant="outline"
+          size="md"
+          @click="stopRecording"
+          class="text-blue-500 cursor-pointer bg-blue-50 dark:bg-stone-800"
+        >
+          Done
+        </UButton>
+      </div>
+
+      <!-- Additional Controls for Paused State -->
+      <div v-if="recordingState === 'paused'" class="flex justify-center gap-4">
+        <UButton
+          :icon="isPlaying ? 'i-heroicons-speaker-wave' : 'i-heroicons-play'"
+          variant="outline"
+          size="sm"
+          :loading="isPlaying"
+          @click="playRecording"
+        >
+          {{ isPlaying ? "Playing..." : "Play" }}
+        </UButton>
+        <UButton
+          icon="i-heroicons-arrow-path"
+          variant="outline"
+          size="sm"
+          color="red"
+          @click="restartRecording"
+          class="cursor-pointer"
+        >
+          Restart
+        </UButton>
+      </div>
+
+      <!-- Additional Controls for Done State -->
+      <div v-if="recordingState === 'done'" class="flex justify-center gap-4">
+        <UButton
+          :icon="isPlaying ? 'i-heroicons-speaker-wave' : 'i-heroicons-play'"
+          variant="outline"
+          size="sm"
+          :loading="isPlaying"
+          @click="playRecording"
+        >
+          {{ isPlaying ? "Playing..." : "Play" }}
+        </UButton>
+        <UButton
+          icon="i-heroicons-arrow-path"
+          variant="outline"
+          size="sm"
+          color="red"
+          @click="restartRecording"
+          class="cursor-pointer"
+        >
+          Restart
+        </UButton>
+      </div>
+    </div>
+
+    <div class="w-full">
+      <p class="mb-2 text-sm text-stone-600 dark:text-stone-400">
+        Film Elements (choose up to 2)
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <span
+          v-for="element in FILM_ELEMENTS"
+          :key="element.value"
+          class="px-2 py-1 text-sm rounded-full cursor-pointer"
+          :class="[
+            selectedElements.includes(element.value)
+              ? element.bgClass
+              : 'bg-gray-100 dark:bg-stone-800',
+            selectedElements.includes(element.value)
+              ? element.fgClass
+              : 'text-gray-800 dark:text-stone-100',
+          ]"
+          @click="toggleElement(element.value)"
+        >
+          {{ element.label }}
+        </span>
+      </div>
+      <p
+        v-if="selectedElements.length >= 2"
+        class="mt-1 text-xs text-stone-500 dark:text-stone-400"
+      >
+        Maximum 2 elements selected
+      </p>
+    </div>
+
+    <UButton
+      :disabled="
+        !audioChunks.length || recordingState === 'recording' || submitting
+      "
+      @click="submitVoiceThought"
+      class="cursor-pointer max-w-max"
+    >
+      <span v-if="submitting" class="flex items-center gap-2">
+        <span class="w-2 h-2 bg-current rounded-full animate-pulse"></span>
+        Submitting
+      </span>
+      <span v-else>Submit</span>
+    </UButton>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { FILM_ELEMENTS } from "~/utils/constants";
+import { FILM_ELEMENTS, thoughtPrompts } from "~/utils/constants";
 
 const props = defineProps<{
   currentSceneId: number;
+  prompt?: (typeof thoughtPrompts)[0] | null;
+}>();
+
+const emit = defineEmits<{
+  success: [];
 }>();
 
 const showVoiceInput = defineModel<boolean>();
@@ -226,6 +196,7 @@ const timerInterval = ref<NodeJS.Timeout | null>(null);
 const audioElement = ref<HTMLAudioElement | null>(null);
 const toast = useToast();
 const { addVoiceThought } = useScenes();
+const { user, showAuthModal } = useAuth();
 
 const toggleElement = (element: string) => {
   if (selectedElements.value.includes(element)) {
@@ -403,6 +374,11 @@ const playRecording = async () => {
 };
 
 const submitVoiceThought = async () => {
+  if (!user.value) {
+    showAuthModal.value = true;
+    return;
+  }
+
   if (!audioChunks.value.length) return;
 
   try {
@@ -430,12 +406,15 @@ const submitVoiceThought = async () => {
       props.currentSceneId,
       audioFile,
       selectedElements.value,
-      audioDurationSeconds
+      audioDurationSeconds,
+      props.prompt?.id
     );
 
     // Clear the recording state
     resetRecordingState();
     showVoiceInput.value = false;
+
+    emit("success");
 
     // Show success message
     toast.add({

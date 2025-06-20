@@ -1,5 +1,8 @@
 <template>
-  <UCard :ui="{ body: 'gap-4 sm:pb-2' }">
+  <UCard
+    :ui="{ body: 'gap-4 sm:pb-2' }"
+    :id="`thought-id-${thought.thought_id.toString()}`"
+  >
     <!-- Card Header -->
     <div class="flex items-center justify-between">
       <div class="flex items-center">
@@ -22,8 +25,18 @@
 
     <!-- Card Content -->
     <div class="flex-1">
+      <!-- Prompt Display -->
+      <div
+        v-if="promptText"
+        class="p-3 mb-3 border-l-4 rounded-lg border-stone-400 bg-stone-50 dark:bg-stone-800"
+      >
+        <p class="text-sm italic text-stone-600 dark:text-stone-400">
+          Responding to: "{{ promptText }}"
+        </p>
+      </div>
+
       <p
-        class="text-stone-700 font-[400] dark:text-gray-300 cursor-pointer hover:text-stone-600 dark:hover:text-gray-200 transition-colors line-clamp-8-custom"
+        class="text-stone-700 font-[400] dark:text-gray-300 cursor-pointer hover:text-stone-600 dark:hover:text-gray-200 transition-colors"
         @click.prevent="isModalOpen = true"
       >
         {{ thought.content }}
@@ -165,6 +178,16 @@
 
         <!-- Scrollable Text Content -->
         <div class="mb-4 overflow-y-auto max-h-96">
+          <!-- Prompt Display in Modal -->
+          <div
+            v-if="promptText"
+            class="p-3 mb-4 border-l-4 border-blue-400 rounded-lg bg-stone-50 dark:bg-stone-800"
+          >
+            <p class="text-sm italic text-stone-600 dark:text-stone-400">
+              Responding to: "{{ promptText }}"
+            </p>
+          </div>
+
           <p
             class="text-stone-700 font-[400] dark:text-gray-300 whitespace-pre-wrap"
           >
@@ -203,8 +226,9 @@ import { computed, ref } from "vue";
 import type { Thought } from "~/types";
 import { useAuth } from "~/composables/useAuth";
 import { useThoughts } from "~/composables/useThoughts";
-import { FILM_ELEMENTS } from "~/utils/constants";
+import { FILM_ELEMENTS, thoughtPrompts } from "~/utils/constants";
 import { useQueryClient } from "@tanstack/vue-query";
+import { getPromptText } from "~/utils/functions";
 
 const props = defineProps<{
   thought: Thought;
@@ -234,6 +258,12 @@ const editSubmitting = ref(false);
 
 const isCurrentUser = computed(() => {
   return user.value && user.value?.id === props.thought.user_uid;
+});
+
+const promptText = computed(() => {
+  return props.thought.prompt_id
+    ? getPromptText(props.thought.prompt_id)
+    : null;
 });
 
 const menuItems = computed(() => {
@@ -382,5 +412,57 @@ const handleDelete = async () => {
   -webkit-line-clamp: 8;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Highlight animation */
+@keyframes highlight {
+  0% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 rgba(255, 192, 203, 0);
+  }
+  20% {
+    background-color: rgba(255, 192, 203, 0.2);
+    box-shadow: 0 0 0 4px rgba(255, 192, 203, 0.2);
+  }
+  80% {
+    background-color: rgba(255, 192, 203, 0.2);
+    box-shadow: 0 0 0 4px rgba(255, 192, 203, 0.2);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 rgba(255, 192, 203, 0);
+  }
+}
+
+:deep(.highlight-element) {
+  animation: highlight 2s ease-in-out !important;
+  border-radius: 0.5rem !important;
+  transition: all 0.3s ease-in-out !important;
+  position: relative !important;
+  transform: translateZ(0) !important;
+  will-change: transform, background-color, box-shadow !important;
+}
+
+:deep(.highlight-element::before) {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5rem;
+  padding: 2px;
+  background: linear-gradient(
+    45deg,
+    rgba(255, 192, 203, 0.5),
+    rgba(255, 182, 193, 0.5)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
+:deep(.highlight-element > *) {
+  position: relative;
+  z-index: 2;
 }
 </style>

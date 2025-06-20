@@ -1,13 +1,8 @@
 <template>
-  <!-- Loading State -->
-  <div v-if="isPending" class="aspect-video">
-    <LoadingStateView />
-  </div>
-
   <!-- Scene Image -->
   <CustomImage
-    v-else-if="signedImageUrl && scene"
-    :image-url="signedImageUrl"
+    v-if="scene"
+    :image-url="`${SCENE_IMAGE_BUCKET_BASE_URL}/${scene.scene_public_id}.jpg`"
     :scene="scene"
   />
 
@@ -34,39 +29,9 @@
 </template>
 
 <script setup lang="ts">
-import { useQuery } from "@tanstack/vue-query";
 import type { Scene } from "~/types";
 
-const props = defineProps<{
+defineProps<{
   scene: Scene | null | undefined;
-  date: string;
 }>();
-
-const { $supabase } = useNuxtApp();
-
-const expirySeconds = 1000 * 60 * 60 * 12; // 12 hours
-
-const { data: signedImageUrl, isPending } = useQuery({
-  queryKey: ["sceneImage", () => props.date],
-  queryFn: async () => await generateImageUrl(),
-  enabled: () => !!props.scene,
-  staleTime: expirySeconds, // 12 hours
-});
-
-// Generate signed URL for scene image
-const generateImageUrl = async () => {
-  try {
-    const imageFileName = `${props.date}.jpg`;
-
-    // Generate signed URL
-    const { data: signedUrlData } = await $supabase.storage
-      .from("scenes")
-      .createSignedUrl(imageFileName, expirySeconds); // 1 hour expiry
-
-    return signedUrlData?.signedUrl;
-  } catch (error) {
-    console.error("Error generating signed URL for scene image:", error);
-    throw error;
-  }
-};
 </script>

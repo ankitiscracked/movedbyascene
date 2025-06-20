@@ -18,7 +18,7 @@
     <!-- Idle State: Only play button and duration -->
     <div
       v-if="!hasStartedPlaying"
-      class="flex items-center justify-between gap-4 mb-4"
+      class="flex items-center justify-between gap-4"
     >
       <button
         @click="togglePlayPause"

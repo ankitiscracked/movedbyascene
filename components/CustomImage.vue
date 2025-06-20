@@ -18,50 +18,7 @@
         {{ scene.movie_title }}
       </p>
     </div>
-    <UButton
-      icon="i-ph-corners-out-bold"
-      variant="soft"
-      size="sm"
-      class="absolute text-white cursor-pointer bottom-2 right-2"
-      @click="showSceneInfoModal = true"
-    />
   </div>
-  <!-- Scene Info Modal -->
-  <UModal v-model:open="showSceneInfoModal" close-icon="i-ph-x">
-    <template #content>
-      <div
-        class="p-6 space-y-6 overflow-y-auto text-stone-700 dark:text-stone-300"
-      >
-        <div v-if="scene?.scene_synopsis">
-          <div class="flex items-center justify-between">
-            <h4 class="mb-2 font-medium text-md">What is this scene?</h4>
-            <UButton
-              variant="ghost"
-              icon="i-ph-x"
-              @click="showSceneInfoModal = false"
-              class="cursor-pointer"
-            />
-          </div>
-          <p>{{ scene.scene_synopsis }}</p>
-        </div>
-
-        <div v-if="scene?.scene_explanation">
-          <h4 class="mb-2 font-medium text-md">And why it's great?</h4>
-          <p>{{ scene.scene_explanation }}</p>
-        </div>
-
-        <div
-          v-if="!scene?.scene_synopsis && !scene?.scene_explanation"
-          class="py-8 text-center"
-        >
-          <UIcon name="i-ph-info" class="mb-2 text-4xl text-stone-400" />
-          <p class="text-stone-500">
-            No additional information available for this scene.
-          </p>
-        </div>
-      </div>
-    </template>
-  </UModal>
 </template>
 
 <script setup lang="ts">

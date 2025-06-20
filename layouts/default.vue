@@ -2,9 +2,11 @@
   <UApp>
     <div class="flex flex-col min-h-screen bg-white dark:bg-stone-900">
       <div class="flex-1 h-full">
-        <header class="flex flex-col items-center">
+        <header
+          class="flex flex-col items-center sticky top-0 z-10 bg-white dark:bg-stone-900/50 backdrop-blur-sm border-b border-stone-100 dark:border-stone-800"
+        >
           <div
-            class="flex items-center justify-between py-2 w-full px-4 lg:w-[80%] lg:mx-auto lg:px-0"
+            class="flex items-center justify-between py-4 w-full px-4 lg:w-[80%] lg:mx-auto lg:px-0"
           >
             <NuxtLink
               to="/"
@@ -17,8 +19,61 @@
               <span class="hidden ml-1 sm:inline">Moved By A Scene</span>
               <span class="sm:hidden">MBAS</span>
             </NuxtLink>
+            <div
+              class="lg:flex lg:items-center"
+              v-if="
+                $route.path !== '/about' && !$route.path.startsWith('/admin')
+              "
+            >
+              <!-- Desktop Navigation -->
+              <nav class="hidden lg:flex items-center space-x-6">
+                <UButton
+                  variant="outline"
+                  size="md"
+                  class="border-none text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-300"
+                  :class="{
+                    'font-bold bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200':
+                      activeTab === '/featured',
+                  }"
+                  @click="navigateTo('/featured')"
+                >
+                  <UIcon name="i-ph-image" />
+                  Featured Scenes
+                </UButton>
+                <UButton
+                  variant="outline"
+                  size="md"
+                  class="border-none text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
+                  :class="{
+                    'font-bold bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200':
+                      activeTab === '/upcoming-scenes',
+                  }"
+                  @click="navigateTo('/upcoming-scenes')"
+                >
+                  <UIcon name="i-ph-film-strip" />
+                  Upcoming Scenes
+                </UButton>
+                <UButton
+                  variant="outline"
+                  size="md"
+                  class="border-none text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
+                  :class="{
+                    'font-bold bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200':
+                      activeTab === '/community',
+                  }"
+                  @click="navigateTo('/community')"
+                >
+                  <UIcon name="i-ph-users" />
+                  Community
+                </UButton>
+              </nav>
+
+              <MobileMainNav class="lg:hidden" />
+
+              <!-- Mobile Navigation -->
+            </div>
+
             <div class="flex items-center gap-2">
-              <DarkModeToggle />
               <template v-if="user">
                 <UDropdownMenu :items="userMenuItems">
                   <UButton
@@ -27,7 +82,7 @@
                     class="flex items-center gap-2 cursor-pointer"
                   >
                     <UAvatar
-                      :src="profilePictureUrl"
+                      :src="`${PROFILE_IMAGE_BUCKET_BASE_URL}/${user?.id}_thumbnail.png`"
                       :alt="appUser?.full_name || user?.email"
                       size="md"
                     />
@@ -40,16 +95,14 @@
                 <UButton
                   variant="ghost"
                   @click="openAuthModal('login')"
-                  class="text-sm cursor-pointer text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 lg:text-md lg:px-4"
-                  size="sm"
+                  size="md"
                 >
                   Sign In
                 </UButton>
                 <UButton
-                  color="neutral"
+                  size="md"
                   @click="openAuthModal('signup')"
-                  class="ml-2 text-sm text-white cursor-pointer bg-stone-800 dark:bg-stone-700 hover:bg-stone-700 dark:hover:bg-stone-600 lg:text-md lg:px-4"
-                  size="sm"
+                  class="hidden lg:block"
                 >
                   Sign Up
                 </UButton>
@@ -57,37 +110,11 @@
             </div>
           </div>
           <!-- Desktop Navigation -->
-          <div class="lg:flex lg:items-center" v-if="$route.path !== '/about'">
-            <nav class="flex items-center space-x-6">
-              <UButton
-                variant="outline"
-                class="border-none text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-300"
-                :class="{
-                  'font-bold bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200':
-                    activeTab === '/',
-                }"
-                @click="navigateTo('/')"
-              >
-                <UIcon name="i-ph-image" />
-                Scene of the day
-              </UButton>
-              <UButton
-                variant="outline"
-                class="border-none text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
-                :class="{
-                  'font-bold bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200':
-                    activeTab === '/elements',
-                }"
-                @click="navigateTo('/elements')"
-              >
-                <UIcon name="i-ph-film-strip" />
-                Film Elements
-              </UButton>
-            </nav>
-          </div>
         </header>
 
-        <slot />
+        <div class="my-4">
+          <slot />
+        </div>
       </div>
       <footer
         class="flex items-center justify-center gap-3 mt-auto mb-4 place-items-end text-stone-600 dark:text-stone-400"
@@ -144,8 +171,8 @@ const { user, appUser, signOut } = useAuth();
 const router = useRouter();
 const { profilePictureUrl } = useUserDetails(user.value?.id);
 // Auth modal state
-const showAuthModal = ref(false);
 const authModalMode = ref("login");
+const { showAuthModal } = useAuth();
 
 // Feature request modal state
 const showFeatureRequestModal = ref(false);

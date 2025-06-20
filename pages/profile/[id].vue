@@ -119,7 +119,10 @@
               v-if="userThoughts && userThoughts.length > 0"
               class="mt-4 thoughts-masonry-grid"
             >
-              <template v-for="thought in userThoughts" :key="thought.id">
+              <template
+                v-for="thought in userThoughts"
+                :key="thought.thought_id"
+              >
                 <TextThoughtCard v-if="thought.content" :thought="thought" />
                 <VoiceThoughtCard
                   v-else-if="thought.audio_url"
@@ -143,26 +146,29 @@
               v-if="favoriteThoughts && favoriteThoughts.length > 0"
               class="mt-4 thoughts-masonry-grid"
             >
-              <template v-for="favorite in favoriteThoughts" :key="favorite.id">
+              <template
+                v-for="favorite in favoriteThoughts"
+                :key="favorite.thought.thought_id"
+              >
                 <TextThoughtCard
                   v-if="favorite.thought.content"
                   :thought="favorite.thought"
                 />
                 <VoiceThoughtCard
-                  v-else-if="favorite.thought.audio_url"
+                  v-else-if="favorite.thought.voice_thought_filename"
                   :thought="favorite.thought"
                 />
               </template>
             </div>
             <div
               v-else
-              class="flex flex-col items-center py-12 text-center text-stone-500"
+              class="flex flex-col items-center h-[36vh] justify-center text-center text-stone-500"
             >
               <UIcon
                 name="i-ph-flower-lotus"
                 class="w-8 h-8 mb-4 text-stone-400"
               />
-              No favorite thoughts yet.
+              Why... You haven't favorite'd any thoughts yet?
             </div>
           </template>
         </UTabs>
@@ -229,6 +235,8 @@ const { data: favoriteThoughts, isLoading: loadingUserFavorites } = useQuery({
   enabled: () => !!userId.value,
   staleTime: 1000 * 60 * 5, // 5 minutes
 });
+
+console.log("favoriteThoughts", favoriteThoughts.value);
 
 const loading = computed(() => {
   return (

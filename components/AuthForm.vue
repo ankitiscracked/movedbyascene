@@ -59,11 +59,7 @@
         </p>
 
         <div class="flex items-center justify-between pt-2">
-          <UButton
-            variant="ghost"
-            @click="isLogin = !isLogin"
-            class="cursor-pointer text-stone-700 dark:text-stone-300"
-          >
+          <UButton variant="ghost" @click="isLogin = !isLogin">
             {{ isLogin ? "Need an account?" : "Already have an account?" }}
           </UButton>
           <UButton
@@ -74,7 +70,7 @@
               (!isLogin && !authForm.fullName.trim())
             "
             type="submit"
-            class="text-white cursor-pointer bg-stone-800 hover:bg-stone-700 dark:bg-stone-700 dark:hover:bg-stone-600"
+            size="md"
           >
             <PulsatingDot v-if="loading" />
             {{ isLogin ? "Sign In" : "Sign Up" }}

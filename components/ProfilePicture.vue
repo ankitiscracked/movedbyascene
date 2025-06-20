@@ -2,7 +2,7 @@
   <div class="relative group">
     <!-- Popover for existing profile picture options -->
     <UPopover
-      v-if="profilePictureUrl && isCurrentUser"
+      v-if="profileThumbnailUrl && isCurrentUser"
       mode="hover"
       :popper="{ placement: 'top' }"
     >
@@ -13,7 +13,7 @@
         <PulsatingDot v-if="uploading" class="absolute w-6 h-6" />
         <UAvatar
           v-else
-          :src="profilePictureUrl"
+          :src="profileThumbnailUrl"
           :alt="alt"
           class="w-full h-full"
         />
@@ -53,14 +53,14 @@
       <PulsatingDot v-if="uploading" class="absolute w-6 h-6" />
       <UAvatar
         v-else
-        :src="profilePictureUrl"
+        :src="profileThumbnailUrl"
         :alt="alt"
         class="w-full h-full"
       />
 
       <!-- Overlay for upload hint -->
       <div
-        v-if="!profilePictureUrl && isCurrentUser"
+        v-if="!profileThumbnailUrl && isCurrentUser"
         class="absolute inset-0 flex items-center justify-center transition-opacity bg-black bg-opacity-50 rounded-full opacity-0 group-hover:opacity-100"
       >
         <UIcon name="i-heroicons-camera" class="w-6 h-6 text-white" />
@@ -79,8 +79,6 @@
 </template>
 
 <script setup lang="ts">
-import { useQueryClient } from "@tanstack/vue-query";
-
 interface Props {
   userId: string;
   alt?: string;
@@ -99,12 +97,12 @@ const toast = useToast();
 const fileInput = ref<HTMLInputElement>();
 const uploading = ref(false);
 const deleting = ref(false);
-const queryClient = useQueryClient();
 
-// Use TanStack Query to cache the signed URL for 1 hour
-const { profilePictureUrl, refetchProfilePicture } = useUserDetails(
-  props.userId
-);
+const profilePictureHandlerFunction = "profile-picture-handler";
+
+const profileThumbnailUrl = computed(() => {
+  return `${PROFILE_IMAGE_BUCKET_BASE_URL}/${props.userId}_thumbnail.png`;
+});
 
 const handleAvatarClick = () => {
   if (!props.isCurrentUser) return;
@@ -120,18 +118,15 @@ const handleDelete = async () => {
 
   deleting.value = true;
   try {
-    const [deleteImageResult, deleteThumbnailResult] = await Promise.all([
-      await $supabase.storage.from("profile-pictures").remove([props.userId]),
+    // Delete both original and thumbnail from Supabase storage
+    const { error } = await $supabase.functions.invoke(
+      profilePictureHandlerFunction,
+      {
+        method: "DELETE",
+      }
+    );
+    if (error) throw error;
 
-      await $supabase.storage
-        .from("profile-pictures")
-        .remove([`${props.userId}_thumbnail.png`]),
-    ]);
-
-    if (deleteImageResult.error) throw deleteImageResult.error;
-    if (deleteThumbnailResult.error) throw deleteThumbnailResult.error;
-
-    await refetchProfilePicture();
     toast.add({
       title: "Profile picture deleted",
     });
@@ -158,7 +153,6 @@ const handleFileSelect = async (event: Event) => {
     toast.add({
       title: "File too large",
       description: "Please select an image under 5MB",
-      color: "red",
     });
     target.value = ""; // Clear the input
     return;
@@ -169,7 +163,6 @@ const handleFileSelect = async (event: Event) => {
     toast.add({
       title: "Invalid file type",
       description: "Please select an image file",
-      color: "red",
     });
     target.value = "";
     return;
@@ -182,42 +175,28 @@ const handleFileSelect = async (event: Event) => {
 const uploadProfilePicture = async (file: File) => {
   uploading.value = true;
   try {
-    // Prepare form data for thumbnail generation
+    // Prepare form data for the edge function
     const formData = new FormData();
     formData.append("image", file);
-    formData.append("filename", props.userId);
 
-    // Run both upload and thumbnail generation in parallel
-    const [uploadResult, thumbnailResult] = await Promise.all([
-      // Upload to Supabase storage using user ID as filename
-      $supabase.storage.from("profile-pictures").upload(props.userId, file, {
-        cacheControl: "3600",
-        upsert: true, // Replace if exists
-        contentType: file.type,
-      }),
-
-      // Generate thumbnail via Supabase Edge Function
-      $supabase.functions.invoke("generate-profile-picture-thumbnail", {
+    // Call the edge function to handle R2 upload and thumbnail generation
+    const { error } = await $supabase.functions.invoke(
+      profilePictureHandlerFunction,
+      {
         body: formData,
-      }),
-    ]);
+      }
+    );
 
-    if (uploadResult.error) throw uploadResult.error;
-    if (thumbnailResult.error) throw thumbnailResult.error;
-
-    // Invalidate and refetch the profile picture
-    await refetchProfilePicture();
+    if (error) throw error;
 
     toast.add({
       title: "Profile picture updated",
-      color: "green",
     });
   } catch (error) {
     console.error("Error uploading profile picture:", error);
     toast.add({
       title: "Error uploading profile picture",
       description: "Please try again later",
-      color: "red",
     });
   } finally {
     uploading.value = false;

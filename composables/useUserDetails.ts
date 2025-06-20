@@ -2,24 +2,33 @@ import { useQuery } from "@tanstack/vue-query";
 export const useUserDetails = (userId: string | undefined) => {
   const { $supabase } = useNuxtApp();
 
-  const { data: profilePictureUrl, refetch: refetchProfilePicture } = useQuery({
-    queryKey: ["profilePicture", userId],
+  const { data: dbUser, refetch: refetchProfilePicture } = useQuery({
+    queryKey: ["profile", userId],
     queryFn: async () => {
-      if (!userId) return null;
-      // Create a signed URL for accessing the profile picture
-      const { data, error } = await $supabase.storage
-        .from("profile-pictures")
-        .createSignedUrl(`${userId!}_thumbnail.png`, 3600 * 12); // 12 hour expiry
+      try {
+        const { data, error } = await $supabase
+          .from("users")
+          .select("*")
+          .eq("auth_uid", userId)
+          .single();
 
-      if (error) {
-        console.error("Error creating signed URL:", error);
+        if (error) throw error;
+        return data;
+      } catch (error) {
+        console.error("Error fetching user profile:", error);
         return null;
       }
-
-      return data?.signedUrl;
     },
-    staleTime: 1000 * 60 * 60 * 11, // 11 hour (less than signed URL expiry)
+    staleTime: 1000 * 60 * 5, // 5 minutes
     enabled: !!userId,
+  });
+
+  const profilePictureUrl = computed(() => {
+    if (!dbUser.value) return null;
+    if (dbUser.value.profile_picture_exists) {
+      return `${PROFILE_IMAGE_BUCKET_BASE_URL}/${userId}_thumbnail.png`;
+    }
+    return dbUser.value.avatar_url || null;
   });
 
   return {

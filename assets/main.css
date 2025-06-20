@@ -5,6 +5,18 @@
     --font-serif: 'Neco', sans-serif;
 }
 
+:root {
+   --ui-primary: var(--ui-color-primary-600);
+}
+
 body {
     font-family: var(--font-serif);
+}
+
+.btn-primary {
+    @apply text-sm cursor-pointer text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 lg:text-sm lg:px-4;
+}
+
+.centered {
+    @apply flex items-center justify-center;
 }

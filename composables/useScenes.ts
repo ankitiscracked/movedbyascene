@@ -18,6 +18,7 @@ export const useScenes = () => {
       const { data, error } = await $supabase
         .from("scenes")
         .select("*")
+        .eq("status", "featured")
         .order("date_featured", { ascending: false });
 
       if (error) throw error;
@@ -27,27 +28,28 @@ export const useScenes = () => {
     }
   };
 
-  // Fetch scene by date
-  const fetchSceneByDate = async (
-    date: string
+  // Fetch scene by public id
+  const fetchSceneByPublicId = async (
+    publicId: string
   ): Promise<{ currentScene: Scene | null; thoughts: Thought[] }> => {
     try {
       const { data, error } = await $supabase
         .from("scenes")
         .select(
           `*,
-          thoughts:thoughts(
-            *,
-            user:users(full_name, avatar_url)
-          )
-        `
+        thoughts:thoughts(
+          *,
+          user:users(full_name, avatar_url)
         )
-        .eq("date_featured", date)
+      `
+        )
+        .eq("scene_public_id", publicId)
         .single();
 
       if (error) {
         console.log(
-          `No scene data found in database for date: ${date}, ${error}`
+          `No scene data found in database for public id: ${publicId}}`,
+          error
         );
         throw error;
       }
@@ -85,7 +87,8 @@ export const useScenes = () => {
   const addTextThought = async (
     sceneId: number,
     content: string,
-    filmElements?: string[]
+    filmElements?: string[],
+    promptId?: string
   ) => {
     try {
       const {
@@ -101,6 +104,7 @@ export const useScenes = () => {
             content,
             user_uid: user.id,
             film_elements: filmElements || [],
+            prompt_id: promptId || null,
           },
         ])
         .select()
@@ -120,7 +124,8 @@ export const useScenes = () => {
     sceneId: number,
     audioFile: File,
     filmElements?: string[],
-    audioDuration?: number
+    audioDuration?: number,
+    promptId?: string
   ) => {
     try {
       const {
@@ -128,18 +133,33 @@ export const useScenes = () => {
       } = await $supabase.auth.getUser();
       if (!user) throw new Error("User not authenticated");
 
-      // Upload audio file
+      // Upload audio file using the new Supabase function
       const fileName = `${sceneId}/voice_note_${user.id}_${Date.now()}.webm`;
-      const bucketName = "voice-thoughts";
-      const { error: uploadError } = await $supabase.storage
-        .from(bucketName)
-        .upload(fileName, audioFile, {
-          cacheControl: "3600",
-          upsert: false,
-          contentType: audioFile.type,
-        });
 
-      if (uploadError) throw uploadError;
+      const formData = new FormData();
+      formData.append("filename", fileName);
+      formData.append("audio", audioFile);
+
+      const {
+        data: { session },
+      } = await $supabase.auth.getSession();
+      const config = useRuntimeConfig();
+
+      const response = await fetch(
+        `${config.public.supabaseUrl}/functions/v1/scene-voice-thought-handler`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${session?.access_token}`,
+          },
+          body: formData,
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to upload voice thought");
+      }
 
       // Add thought with file path stored in voice_thought_filename
       const { data, error } = await $supabase
@@ -150,6 +170,7 @@ export const useScenes = () => {
           user_uid: user.id,
           film_elements: filmElements || [],
           audio_duration: audioDuration,
+          prompt_id: promptId || null,
         })
         .select()
         .single();
@@ -170,6 +191,7 @@ export const useScenes = () => {
     movie_title: string;
     scene_synopsis?: string;
     scene_explanation?: string;
+    emotions?: Array<{ name: string; explanation: string }>;
   }) => {
     try {
       const { data, error } = await $supabase
@@ -181,7 +203,8 @@ export const useScenes = () => {
             movie_title: sceneData.movie_title,
             scene_synopsis: sceneData.scene_synopsis || null,
             scene_explanation: sceneData.scene_explanation || null,
-            image_url: `scenes/${sceneData.date_featured}.jpg`,
+            emotions: sceneData.emotions || [],
+            image_url: `https://9cadae6cf1a3fa582564337a82bb3861.r2.cloudflarestorage.com/scenes/${sceneData.date_featured}.jpg`,
             created_at: new Date().toISOString(),
           },
         ])
@@ -201,7 +224,7 @@ export const useScenes = () => {
     currentScene,
     thoughts,
     scenesLoading,
-    fetchSceneByDate,
+    fetchSceneByPublicId,
     addTextThought,
     addVoiceThought,
     createScene,

@@ -1,10 +1,9 @@
 <template>
   <UButton
     variant="ghost"
-    size="xs"
     v-if="user && !isCurrentUser"
     @click="onFavoriteClick"
-    class="text-gray-500 transition-colors cursor-pointer hover:text-pink-500 focus:outline-none hover:rounded-full"
+    class="text-stone-500 transition-colors cursor-pointer hover:text-pink-500 focus:outline-none p-2"
     :class="{ 'text-pink-500': favoritedByUser }"
     :title="favoritedByUser ? 'Remove from favorites' : 'Add to favorites'"
   >

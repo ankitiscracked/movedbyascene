@@ -1,5 +1,6 @@
 import type { Thought, Favorite } from "~/types";
 import { useQuery } from "@tanstack/vue-query";
+import { VOICE_THOUGHT_BUCKET_BASE_URL } from "~/utils/constants";
 
 export const useThoughts = () => {
   const { $supabase } = useNuxtApp();
@@ -36,21 +37,12 @@ export const useThoughts = () => {
 
       if (supabaseError) throw supabaseError;
 
-      // Generate signed URLs for voice thoughts
+      // Generate audio URLs for voice thoughts using R2 bucket
       const processedThoughts = await Promise.all(
         data.map(async (thought) => {
           if (thought.voice_thought_filename) {
-            try {
-              const { data: signedUrlData } = await $supabase.storage
-                .from("voice-thoughts")
-                .createSignedUrl(thought.voice_thought_filename, 3600); // 1 hour expiry
-
-              if (signedUrlData?.signedUrl) {
-                thought.audio_url = signedUrlData.signedUrl;
-              }
-            } catch (urlError) {
-              console.error("Error generating signed URL for audio:", urlError);
-            }
+            // Use R2 bucket URL instead of signed URLs
+            thought.audio_url = `${VOICE_THOUGHT_BUCKET_BASE_URL}/${thought.voice_thought_filename}`;
           }
           return thought as Thought;
         })
@@ -115,7 +107,7 @@ export const useThoughts = () => {
 
   // Update an existing thought
   const updateThought = async (
-    id: string,
+    id: number,
     content: string,
     filmElements?: string[],
     audioUrl?: string,
@@ -300,21 +292,12 @@ export const useThoughts = () => {
 
       if (supabaseError) throw supabaseError;
 
-      // Generate signed URLs for voice thoughts
+      // Generate audio URLs for voice thoughts using R2 bucket
       const processedThoughts = await Promise.all(
         data.map(async (thought) => {
           if (thought.voice_thought_filename) {
-            try {
-              const { data: signedUrlData } = await $supabase.storage
-                .from("voice-thoughts")
-                .createSignedUrl(thought.voice_thought_filename, 3600); // 1 hour expiry
-
-              if (signedUrlData?.signedUrl) {
-                thought.audio_url = signedUrlData.signedUrl;
-              }
-            } catch (urlError) {
-              console.error("Error generating signed URL for audio:", urlError);
-            }
+            // Use R2 bucket URL instead of signed URLs
+            thought.audio_url = `${VOICE_THOUGHT_BUCKET_BASE_URL}/${thought.voice_thought_filename}`;
           }
           return thought as Thought;
         })
