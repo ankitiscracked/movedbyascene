@@ -13,6 +13,7 @@ export const useAuth = () => {
   const alreadySignedIn = useState<boolean>(() => false);
   const showAuthModal = useState<boolean>(() => false);
   const route = useRoute();
+  const profilePictureUrl = useState<string | null>(() => null);
 
   const user = useState<User | null>(() => null);
 
@@ -35,7 +36,7 @@ export const useAuth = () => {
     }
   }
 
-  const { data: appUser } = useQuery({
+  const { data: appUser, refetch: refetchUserProfile } = useQuery({
     queryKey: ["userProfile"],
     queryFn: () => fetchUserProfile(),
     enabled: () => !!user.value,
@@ -76,7 +77,7 @@ export const useAuth = () => {
   };
 
   // Fetch user profile from the users table
-  const fetchUserProfile = async () => {
+  const fetchUserProfile = async (): Promise<AppUser | null> => {
     if (!user.value) return null;
 
     try {
@@ -215,11 +216,13 @@ export const useAuth = () => {
     initAuth: init,
     user,
     appUser,
+    refetchUserProfile,
     signIn,
     signUp,
     signInWithGoogle,
     signOut,
     updateUserProfile,
     showAuthModal,
+    profilePictureUrl,
   };
 };

@@ -27,7 +27,7 @@ export const useThoughts = () => {
         .select(
           `
           *,
-          user:users(username, avatar_url)
+          user:users(username, avatar_url, full_name, auth_uid, created_at, film_watching_reason, profile_picture_exists)
         `
         )
         .eq("scene_id", sceneId)
@@ -196,7 +196,7 @@ export const useThoughts = () => {
           `
           *,
           scene:scenes(title, movie_title, date_featured),
-          user:users(full_name, avatar_url, auth_uid)
+          user:users(full_name, avatar_url, auth_uid, created_at, film_watching_reason, profile_picture_exists)
         `
         )
         .contains("film_elements", [element])
@@ -261,7 +261,7 @@ export const useThoughts = () => {
           *,
           thought:thoughts(
             *,
-            user:users(full_name, avatar_url, auth_uid)
+            user:users(full_name, avatar_url, auth_uid, created_at, film_watching_reason, profile_picture_exists)
           )
         `
       )
@@ -284,7 +284,7 @@ export const useThoughts = () => {
         .select(
           `
           *,
-          user:users(full_name, avatar_url)
+          user:users(full_name, avatar_url, auth_uid, created_at, film_watching_reason, profile_picture_exists)
         `
         )
         .eq("user_uid", userId)

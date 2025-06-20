@@ -1,13 +1,16 @@
 <template>
-  <div v-if="isLoading" class="aspect-video">
-    <LoadingStateView />
-  </div>
+  <div
+    v-if="isLoading"
+    class="aspect-video rounded-xl bg-stone-200 animate-pulse"
+  />
   <div v-else class="relative rounded-xl">
-    <img
-      :src="imageRef.src"
-      :alt="scene.title"
-      class="object-cover w-full h-full rounded-xl"
-    />
+    <a :href="imageRef.src">
+      <img
+        :src="imageRef.src"
+        :alt="scene.title"
+        class="object-cover w-full h-full rounded-xl"
+      />
+    </a>
     <div
       class="absolute bottom-0 left-0 w-full p-4 bg-gradient-to-t from-black/80 to-transparent rounded-xl lg:p-6"
     >

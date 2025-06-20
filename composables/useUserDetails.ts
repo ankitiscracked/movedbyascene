@@ -1,26 +1,26 @@
 import { useQuery } from "@tanstack/vue-query";
+import type { User } from "~/types";
 export const useUserDetails = (userId: string | undefined) => {
   const { $supabase } = useNuxtApp();
 
-  const { data: dbUser, refetch: refetchProfilePicture } = useQuery({
-    queryKey: ["profile", userId],
+  const {
+    data: dbUser,
+    refetch: refetchUserDetails,
+    isLoading: isLoadingUserDetails,
+  } = useQuery({
+    queryKey: ["userDetails", () => userId],
     queryFn: async () => {
-      try {
-        const { data, error } = await $supabase
-          .from("users")
-          .select("*")
-          .eq("auth_uid", userId)
-          .single();
+      const { data, error } = await $supabase
+        .from("users")
+        .select("*")
+        .eq("auth_uid", userId)
+        .single();
 
-        if (error) throw error;
-        return data;
-      } catch (error) {
-        console.error("Error fetching user profile:", error);
-        return null;
-      }
+      if (error) throw error;
+      return data;
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
-    enabled: !!userId,
+    enabled: () => !!userId,
   });
 
   const profilePictureUrl = computed(() => {
@@ -32,7 +32,9 @@ export const useUserDetails = (userId: string | undefined) => {
   });
 
   return {
+    dbUser: dbUser as Ref<User>,
     profilePictureUrl,
-    refetchProfilePicture,
+    refetchUserDetails,
+    isLoadingUserDetails,
   };
 };

@@ -27,7 +27,7 @@
           </div>
 
           <!-- Film Watching Reason Section -->
-          <div v-if="isCurrentUser" class="mt-6">
+          <div class="mt-6">
             <div v-if="!isEditingReason">
               <!-- Accordion-style container -->
               <div class="w-full">
@@ -35,6 +35,7 @@
                 <div
                   @click="startEditingReason"
                   class="flex items-center justify-center gap-3 px-4 py-2 mx-auto transition-colors rounded-full cursor-pointer hover:bg-stone-100 max-w-max"
+                  v-if="isCurrentUser"
                 >
                   <span
                     class="font-medium select-none text-stone-700 dark:text-stone-300"
@@ -46,6 +47,12 @@
 
                 <!-- Answer content with fixed height and expansion -->
                 <div v-if="profileUser?.film_watching_reason" class="mt-2">
+                  <h3
+                    class="text-center text-stone-600 dark:text-stone-300 text-lg font-medium"
+                    v-if="!isCurrentUser"
+                  >
+                    {{ profileUser.full_name }} watches films because...
+                  </h3>
                   <div
                     :class="[
                       'px-4 py-2 text-stone-700 dark:text-stone-300 transition-all duration-200',
@@ -178,15 +185,12 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ middleware: "auth" });
-
-import { ref, computed } from "vue";
-import { useRoute } from "vue-router";
+import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { useDateFormat } from "@vueuse/core";
+import { computed, ref } from "vue";
+import { useRoute } from "vue-router";
 import { useAuth } from "~/composables/useAuth";
 import { useThoughts } from "~/composables/useThoughts";
-import type { User, Thought } from "~/types";
-import { useQuery, useQueryClient } from "@tanstack/vue-query";
 
 const route = useRoute();
 const userId = computed(() => route.params.id as string);
@@ -205,23 +209,8 @@ const savingReason = ref(false);
 const isExpanded = ref(false);
 
 // Fetch profile user data
-const { data: profileUser, isLoading: loadingProfileUser } = useQuery({
-  queryKey: ["profileUser", userId],
-  queryFn: async () => {
-    const { $supabase } = useNuxtApp();
-    const { data, error } = await $supabase
-      .from("users")
-      .select("*")
-      .eq("auth_uid", userId.value)
-      .single();
-
-    if (error) throw error;
-    return data;
-  },
-  enabled: () => !!userId.value,
-  staleTime: 1000 * 60 * 5, // 5 minutes
-});
-
+const { dbUser: profileUser, isLoadingUserDetails: loadingProfileUser } =
+  useUserDetails(userId.value);
 const { data: userThoughts, isLoading: loadingUserThoughts } = useQuery({
   queryKey: ["userThoughts", userId],
   queryFn: async () => await fetchUserThoughts(userId.value),

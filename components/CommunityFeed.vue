@@ -139,12 +139,12 @@
         <div v-for="action in feedItems" :key="action.id" class="py-3">
           <!-- Action header with user info -->
           <div class="flex items-start gap-3">
-            <UserInfoPopover :action="action" anchor="avatar" />
+            <UserInfoPopover :user="action.user" anchor="avatar" />
             <div class="flex-1 min-w-0 space-y-2">
               <div class="flex justify-between items-start">
                 <div>
                   <div class="flex items-center gap-2">
-                    <UserInfoPopover :action="action" anchor="name" />
+                    <UserInfoPopover :user="action.user" anchor="name" />
                     <span class="text-stone-500">•</span>
                     <span class="text-sm text-stone-500">
                       {{ formatTime(action.created_at) }}
@@ -181,11 +181,13 @@
                     :close-delay="200"
                     :content="{ side: 'right' }"
                   >
-                    <img
-                      :src="`${SCENE_IMAGE_BUCKET_BASE_URL}/${action.scene.scene_public_id}.jpg`"
-                      :alt="action.scene.title"
-                      class="w-full object-cover rounded-lg"
-                    />
+                    <NuxtLink :to="`/scenes/${action.scene.scene_public_id}`">
+                      <img
+                        :src="`${SCENE_IMAGE_BUCKET_BASE_URL}/${action.scene.scene_public_id}.jpg`"
+                        :alt="action.scene.title"
+                        class="w-full object-cover rounded-lg"
+                      />
+                    </NuxtLink>
                     <template #content>
                       <div class="p-2 max-w-lg">
                         <img

@@ -39,10 +39,8 @@
 
         <div
           v-else
-          class="flex flex-col items-center justify-center dark:bg-stone-900 rounded-xl aspect-video bg-white/10 backdrop-blur-sm"
-        >
-          <LoadingStateView />
-        </div>
+          class="rounded-xl aspect-video bg-stone-200 animate-pulse"
+        />
 
         <div class="flex flex-col gap-8 mt-8">
           <div
@@ -84,7 +82,7 @@
                 variant="soft"
                 title="No reactions yet. Be the first to react to this scene!"
                 icon="i-ph-coffee"
-                class="w-1/2 bg-stone-100 dark:bg-stone-900"
+                class="w-full lg:w-1/2 bg-stone-100 dark:bg-stone-900"
               />
             </div>
           </div>

@@ -5,7 +5,7 @@
         :to="`/profile/${thoughtUser.auth_uid}`"
         class="flex items-center flex-1 gap-2"
       >
-        <UAvatar :src="profilePictureUrl" :alt="thoughtUser.full_name" />
+        <UserInfoPopover :user="thoughtUser" anchor="avatar" />
 
         <p class="text-sm font-medium 2xl:text-base">
           {{ thoughtUser.full_name }}
@@ -67,10 +67,9 @@
 </template>
 
 <script setup lang="ts">
-import type { Scene, Thought } from "~/types";
+import type { Thought } from "~/types";
 
 const props = defineProps<{ thought: Thought }>();
-const { profilePictureUrl } = useUserDetails(props.thought.user?.auth_uid);
 const thoughtUser = computed(() => props.thought.user);
 
 // Get element label

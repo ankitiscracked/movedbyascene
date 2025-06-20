@@ -82,7 +82,13 @@
                     class="flex items-center gap-2 cursor-pointer"
                   >
                     <UAvatar
+                      v-if="appUser?.profile_picture_exists"
                       :src="`${PROFILE_IMAGE_BUCKET_BASE_URL}/${user?.id}_thumbnail.png`"
+                      :alt="appUser?.full_name || user?.email"
+                      size="md"
+                    />
+                    <UAvatar
+                      v-else
                       :alt="appUser?.full_name || user?.email"
                       size="md"
                     />

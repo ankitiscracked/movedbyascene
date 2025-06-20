@@ -22,7 +22,7 @@
     <!-- Loading state -->
     <div
       v-if="upcomingScenesLoading"
-      class="w-[70%] mx-auto bg-stone-50 p-4 rounded-xl border-1 border-stone-200"
+      class="lg:w-[70%] mx-auto bg-stone-50 p-4 rounded-xl border-1 border-stone-200"
     >
       <!-- Skeleton Scene Image -->
       <div class="h-[300px] bg-stone-200 rounded-xl animate-pulse" />

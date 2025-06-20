@@ -39,7 +39,7 @@ export const useScenes = () => {
           `*,
         thoughts:thoughts(
           *,
-          user:users(full_name, avatar_url)
+          user:users(full_name, avatar_url, auth_uid, created_at, film_watching_reason, profile_picture_exists)
         )
       `
         )

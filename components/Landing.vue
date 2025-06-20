@@ -139,7 +139,7 @@ onUnmounted(() => {
 <template>
   <div class="flex flex-col items-center">
     <!-- Carousel Section -->
-    <div class="carousel-section lg:w-[80%]">
+    <div class="carousel-section w-full lg:w-[80%]">
       <div
         v-if="scenesLoading"
         class="mx-auto aspect-video w-[85%] bg-stone-200 animate-pulse rounded-2xl lg:rounded-4xl"

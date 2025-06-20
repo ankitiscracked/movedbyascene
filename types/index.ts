@@ -7,6 +7,7 @@ export interface User {
   updated_at: string;
   auth_uid: string;
   film_watching_reason?: string;
+  profile_picture_exists?: boolean;
 }
 
 export interface Emotion {
@@ -152,12 +153,7 @@ export interface FeedItem {
   id: string;
   type: FeedItemType;
   created_at: string;
-  user: {
-    full_name: string;
-    auth_uid: string;
-    created_at: string;
-    film_watching_reason?: string;
-  };
+  user: User;
   scene: {
     scene_id: number;
     title: string;

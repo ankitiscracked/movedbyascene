@@ -11,14 +11,9 @@
       <div class="flex items-center">
         <NuxtLink
           :to="`/profile/${thought.user_uid}`"
-          class="flex items-center"
+          class="flex items-center gap-2"
         >
-          <UAvatar
-            :src="profilePictureUrl"
-            :alt="thought.user?.full_name || 'User'"
-            size="lg"
-            class="mr-3"
-          />
+          <UserInfoPopover :user="thought.user" anchor="avatar" />
           <span class="font-medium text-gray-900 dark:text-gray-100">{{
             thought.user?.full_name || "Anonymous"
           }}</span>

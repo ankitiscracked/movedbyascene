@@ -2,18 +2,16 @@
   <div class="relative group">
     <!-- Popover for existing profile picture options -->
     <UPopover
-      v-if="profileThumbnailUrl && isCurrentUser"
-      mode="hover"
+      v-if="isCurrentUser && profilePictureExists"
       :popper="{ placement: 'top' }"
     >
       <div
-        @click="handleAvatarClick"
         class="relative flex items-center justify-center w-24 h-24 cursor-pointer"
       >
         <PulsatingDot v-if="uploading" class="absolute w-6 h-6" />
         <UAvatar
           v-else
-          :src="profileThumbnailUrl"
+          :src="`${PROFILE_IMAGE_BUCKET_BASE_URL}/${props.userId}_thumbnail.png`"
           :alt="alt"
           class="w-full h-full"
         />
@@ -53,14 +51,14 @@
       <PulsatingDot v-if="uploading" class="absolute w-6 h-6" />
       <UAvatar
         v-else
-        :src="profileThumbnailUrl"
+        :src="`${PROFILE_IMAGE_BUCKET_BASE_URL}/${props.userId}_thumbnail.png`"
         :alt="alt"
         class="w-full h-full"
       />
 
       <!-- Overlay for upload hint -->
       <div
-        v-if="!profileThumbnailUrl && isCurrentUser"
+        v-if="isCurrentUser"
         class="absolute inset-0 flex items-center justify-center transition-opacity bg-black bg-opacity-50 rounded-full opacity-0 group-hover:opacity-100"
       >
         <UIcon name="i-heroicons-camera" class="w-6 h-6 text-white" />
@@ -98,10 +96,12 @@ const fileInput = ref<HTMLInputElement>();
 const uploading = ref(false);
 const deleting = ref(false);
 
-const profilePictureHandlerFunction = "profile-picture-handler";
+const { appUser, refetchUserProfile } = useAuth();
+const { dbUser, refetchUserDetails } = useUserDetails(props.userId);
 
-const profileThumbnailUrl = computed(() => {
-  return `${PROFILE_IMAGE_BUCKET_BASE_URL}/${props.userId}_thumbnail.png`;
+const profilePictureHandlerFunction = "profile-picture-handler";
+const profilePictureExists = computed(() => {
+  return appUser.value?.profile_picture_exists;
 });
 
 const handleAvatarClick = () => {
@@ -127,6 +127,10 @@ const handleDelete = async () => {
     );
     if (error) throw error;
 
+    await refetchUserProfile();
+    if (appUser.value?.user_id === dbUser.value.user_id) {
+      await refetchUserDetails();
+    }
     toast.add({
       title: "Profile picture deleted",
     });
@@ -147,8 +151,8 @@ const handleFileSelect = async (event: Event) => {
 
   if (!file) return;
 
-  // Validate file size (2MB limit)
-  const maxSize = 5 * 1024 * 1024; // 2MB in bytes
+  // Validate file size (5MB limit)
+  const maxSize = 5 * 1024 * 1024; // 5MB in bytes
   if (file.size > maxSize) {
     toast.add({
       title: "File too large",
@@ -188,6 +192,10 @@ const uploadProfilePicture = async (file: File) => {
     );
 
     if (error) throw error;
+    await refetchUserProfile();
+    if (appUser.value?.user_id === dbUser.value.user_id) {
+      await refetchUserDetails();
+    }
 
     toast.add({
       title: "Profile picture updated",
